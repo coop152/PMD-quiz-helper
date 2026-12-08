@@ -30,8 +30,13 @@
   line-height: var(--line-height);
   color: var(--text);
   background: var(--page-bg);
-  /* The game's text has a hard 1px shadow down and to the right. */
-  text-shadow: var(--px) var(--px) 0 #000;
+  /*
+   * The game's text has two hard 1px shadows: one to the right, and one down
+   * and to the right. Together they leave no gaps between text and shadow.
+   */
+  text-shadow:
+    var(--px) 0 0 #000,
+    var(--px) var(--px) 0 #000;
 
   -webkit-font-smoothing: none;
   -moz-osx-font-smoothing: grayscale;

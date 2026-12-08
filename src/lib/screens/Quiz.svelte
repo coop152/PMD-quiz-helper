@@ -83,7 +83,7 @@
       {#if flow.current}
         <p>{flow.current.text}</p>
         {#if recommended !== null}
-          <p>Pick <span class="highlight">{flow.current.answers[recommended].text}</span></p>
+          <p>Pick "<span class="highlight">{flow.current.answers[recommended].text}</span>"</p>
         {/if}
       {:else}
         <p>Which question is the game asking?</p>

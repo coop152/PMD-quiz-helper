@@ -1,6 +1,7 @@
 <!-- A selectable menu row with the game's ▶ cursor on hover/focus. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import PixelIcon from './PixelIcon.svelte'
 
   let {
     onclick,
@@ -19,6 +20,7 @@
 </script>
 
 <button class="option" class:highlighted class:dimmed {disabled} {onclick}>
+  <span class="cursor"><PixelIcon name="cursor" shadow /></span>
   {@render children()}
 </button>
 
@@ -34,20 +36,17 @@
     cursor: pointer;
   }
 
-  .option::before {
-    content: '';
+  /* The ▶ cursor, bottom-aligned with the text's baseline. */
+  .cursor {
     position: absolute;
-    left: calc(2 * var(--px));
-    top: calc(4 * var(--px));
-    width: calc(5 * var(--px));
-    height: calc(9 * var(--px));
-    background: var(--text);
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    left: calc(0 * var(--px));
+    top: calc(5 * var(--px));
+    fill: var(--text);
     visibility: hidden;
   }
 
-  .option:hover::before,
-  .option:focus-visible::before {
+  .option:hover .cursor,
+  .option:focus-visible .cursor {
     visibility: visible;
   }
 
@@ -68,7 +67,7 @@
     cursor: default;
   }
 
-  .option:disabled::before {
+  .option:disabled .cursor {
     visibility: hidden;
   }
 </style>
