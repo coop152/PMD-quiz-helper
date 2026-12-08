@@ -1,0 +1,97 @@
+import { getGame } from './data/games'
+import type { AnsweredQuestion, Game, GameId, Question, Starter } from './data/types'
+
+/**
+ * The steps the user goes through, in order:
+ *
+ *   game    → pick which PMD game they're playing
+ *   pokemon → pick the Pokémon they want to end up as
+ *   quiz    → for each question the game asks: find it in the list,
+ *             get told which answer to pick, repeat
+ *   result  → after the last question the game asks the player's gender:
+ *             show what to answer and the expected outcome
+ */
+export type Step = 'game' | 'pokemon' | 'quiz' | 'result'
+
+/** How many questions the game asks before the gender question. */
+export const QUIZ_LENGTH = 8
+
+class Flow {
+  step = $state<Step>('game')
+  gameId = $state<GameId | null>(null)
+  target = $state<Starter | null>(null)
+  /** Questions already answered in this run, oldest first. */
+  history = $state<AnsweredQuestion[]>([])
+  /** The question currently on the user's screen, if they've found it. */
+  current = $state<Question | null>(null)
+
+  game: Game | null = $derived(this.gameId ? getGame(this.gameId) : null)
+
+  chooseGame(id: GameId) {
+    this.gameId = id
+    this.target = null
+    this.step = 'pokemon'
+  }
+
+  chooseTarget(starter: Starter) {
+    this.target = starter
+    this.history = []
+    this.current = null
+    this.step = 'quiz'
+  }
+
+  openQuestion(question: Question) {
+    this.current = question
+  }
+
+  submitAnswer(answerIndex: number) {
+    if (!this.current) return
+    this.history.push({ question: this.current, answerIndex })
+    this.current = null
+    if (this.history.length >= QUIZ_LENGTH) this.step = 'result'
+  }
+
+  /** What the back button does on the current screen, or null if there's no back button. */
+  backAction: string | null = $derived.by(() => {
+    switch (this.step) {
+      case 'game':
+        return null
+      case 'pokemon':
+        return 'Change game'
+      case 'quiz':
+        if (this.current) return 'Wrong question'
+        if (this.history.length > 0) return 'Undo last answer'
+        return 'Pick a different Pokémon'
+      case 'result':
+        return 'Undo last answer'
+    }
+  })
+
+  /** The one back button: steps back through whatever the user did last. */
+  back() {
+    switch (this.step) {
+      case 'pokemon':
+        this.step = 'game'
+        break
+      case 'quiz':
+        if (this.current) this.current = null
+        else if (this.history.length > 0) this.history.pop()
+        else this.step = 'pokemon'
+        break
+      case 'result':
+        this.history.pop()
+        this.step = 'quiz'
+        break
+    }
+  }
+
+  restart() {
+    this.step = 'game'
+    this.gameId = null
+    this.target = null
+    this.history = []
+    this.current = null
+  }
+}
+
+export const flow = new Flow()

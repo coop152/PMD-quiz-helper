@@ -1,0 +1,151 @@
+<!--
+  The layout every screen uses, like the game's:
+
+    ┌──────────────────────────────┐
+    │                              │
+    │ menu    (centred, optional)  │
+    │                              │
+    │ [portrait]     [choices]     │  ← sit on top of the dialogue box
+    │ [dialogue                  ] │  ← pinned to the bottom of the screen;
+    │                              │    [actions] hang off its left edge
+    └──────────────────────────────┘
+-->
+<script lang="ts">
+  import type { Snippet } from 'svelte'
+  import MenuBox from './MenuBox.svelte'
+  import Portrait from './Portrait.svelte'
+
+  let {
+    menu,
+    choices,
+    actions,
+    dialogue,
+    portrait,
+  }: {
+    /** Full-width menu boxes, centred vertically in the space above the dialogue. */
+    menu?: Snippet
+    /** A choice menu sitting on top of the dialogue box, aligned right. */
+    choices?: Snippet
+    /** Small icon buttons beside the dialogue box, on the left. */
+    actions?: Snippet
+    /** The text of the main dialogue box. */
+    dialogue: Snippet
+    /** A portrait sitting on top of the dialogue box, on the left. */
+    portrait?: { src: string; alt: string }
+  } = $props()
+</script>
+
+<div class="screen">
+  <div class="upper">
+    {#if menu}
+      <div class="menus">
+        {@render menu()}
+      </div>
+    {/if}
+
+    {#if portrait || choices}
+      <div class="above-dialogue">
+        {#if portrait}
+          <div class="portrait">
+            <MenuBox flush>
+              <Portrait src={portrait.src} alt={portrait.alt} />
+            </MenuBox>
+          </div>
+        {/if}
+        {#if choices}
+          <div class="choices">
+            {@render choices()}
+          </div>
+        {/if}
+      </div>
+    {/if}
+  </div>
+
+  <div class="lower">
+    {#if actions}
+      <div class="actions">
+        {@render actions()}
+      </div>
+    {/if}
+    <div class="dialogue">
+      <MenuBox>
+        {@render dialogue()}
+      </MenuBox>
+    </div>
+  </div>
+</div>
+
+<style>
+  .screen {
+    display: flex;
+    flex-direction: column;
+    /* Space between the dialogue box and what sits on top of it. */
+    gap: calc(4 * var(--px));
+    height: 100dvh;
+    max-width: calc(256 * var(--px));
+    margin: 0 auto;
+    padding: calc(4 * var(--px));
+  }
+
+  /* Everything above the dialogue box. Its parts shrink and scroll if they don't fit. */
+  .upper {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--px));
+  }
+
+  .menus {
+    margin-block: auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--box-fill) transparent;
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--px));
+  }
+
+  .above-dialogue {
+    margin-top: auto;
+    min-height: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: calc(4 * var(--px));
+  }
+
+  .portrait {
+    flex-shrink: 0;
+  }
+
+  .choices {
+    margin-left: auto;
+    min-width: 0;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--px));
+  }
+
+  /* The buttons hang off the left edge, so the dialogue box's size and centring don't change. */
+  .lower {
+    position: relative;
+  }
+
+  /* Top-aligned, so the first button (back) is in the same place on every screen. */
+  .actions {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    margin-right: calc(2 * var(--px));
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--px));
+  }
+
+  /* Room for three lines of text, like the game's dialogue box. */
+  .dialogue :global(.menu-box) {
+    min-height: calc(3 * var(--line-height) + 2 * var(--menu-box-padding-y) + 2 * 5 * var(--px));
+  }
+</style>

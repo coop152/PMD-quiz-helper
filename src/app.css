@@ -1,0 +1,92 @@
+@font-face {
+  font-family: 'PKMN Mystery Dungeon';
+  src: url('./assets/fonts/PKMN-Mystery-Dungeon.ttf') format('truetype');
+  font-display: block;
+}
+
+:root {
+  /* One game pixel, in CSS px. Overwritten at runtime by src/lib/scale.ts. */
+  --px: 2px;
+
+  --text: #f8f8f8;
+  --text-dim: #b8c0d8;
+  --text-highlight: #f8f880;
+  --box-fill: rgba(16, 24, 72, 0.8);
+  --page-bg: #fbfbe6;
+
+  /* Space between a menu box's frame and its text. */
+  --menu-box-padding-y: calc(2 * var(--px));
+  --menu-box-padding-x: calc(6 * var(--px));
+
+  /* The font is drawn on a 16px em, so this keeps glyphs on whole pixels. */
+  font-family: 'PKMN Mystery Dungeon', monospace;
+  font-size: calc(16 * var(--px));
+  /*
+   * Glyphs take 10px (9 above the baseline, 1 below), so the line height must
+   * be 10 + an even number to keep text on whole pixels. 14 leaves 5px between
+   * one line's descenders and the next line's capitals.
+   */
+  --line-height: calc(14 * var(--px));
+  line-height: var(--line-height);
+  color: var(--text);
+  background: var(--page-bg);
+  /* The game's text has a hard 1px shadow down and to the right. */
+  text-shadow: var(--px) var(--px) 0 #000;
+
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+img {
+  image-rendering: pixelated;
+}
+
+/* Form controls don't inherit these by default (buttons set text-shadow: none). */
+button,
+input {
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: normal;
+}
+
+/*
+ * The game's menu/dialogue frame, as a 9-slice border image.
+ * pmdtextbox.png is a 4× upscale. Its corners are 8×6 game px, so the edge
+ * slices between them are uniform and tile seamlessly with `repeat`. The frame
+ * itself is only 7×5 game px thick: that's the border, and the fill starts there.
+ */
+.pmd-frame {
+  border-style: solid;
+  border-width: calc(5 * var(--px)) calc(7 * var(--px));
+  border-image-source: url('./assets/ui/pmdtextbox.png');
+  border-image-slice: 24 32;
+  border-image-width: calc(6 * var(--px)) calc(8 * var(--px));
+  border-image-repeat: repeat;
+  image-rendering: pixelated;
+  background: var(--box-fill);
+  background-clip: padding-box;
+}

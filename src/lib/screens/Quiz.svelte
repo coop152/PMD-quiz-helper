@@ -1,0 +1,127 @@
+<!--
+  Step 3: the quiz loop. The user finds the question the game is showing and
+  is told which answer to pick, until all of the game's questions are answered.
+-->
+<script lang="ts">
+  import GameScreen from '../components/GameScreen.svelte'
+  import IconButton from '../components/IconButton.svelte'
+  import MenuBox from '../components/MenuBox.svelte'
+  import MenuOption from '../components/MenuOption.svelte'
+  import { flow } from '../flow.svelte'
+  import { recommendAnswer } from '../solver'
+
+  let search = $state('')
+
+  const remaining = $derived(
+    (flow.game?.questions ?? []).filter(
+      (q) =>
+        !flow.history.some((h) => h.question.id === q.id) &&
+        q.text.toLowerCase().includes(search.trim().toLowerCase()),
+    ),
+  )
+
+  const recommended = $derived(
+    flow.game && flow.target && flow.current
+      ? recommendAnswer(flow.game, flow.target, flow.history, flow.current)
+      : null,
+  )
+</script>
+
+{#if flow.game && flow.target}
+  {@const target = flow.target}
+  <GameScreen portrait={{ src: target.portrait, alt: target.species }}>
+    {#snippet choices()}
+      {#if flow.current}
+        <!-- Answering: the game's answers, with the recommended one marked. -->
+        <MenuBox>
+          <ul class="list">
+            {#each flow.current.answers as answer, i (i)}
+              <li>
+                <!-- The other answers are greyed out, but still clickable in case the user picked one by mistake. -->
+                <MenuOption
+                  highlighted={i === recommended}
+                  dimmed={recommended !== null && i !== recommended}
+                  onclick={() => flow.submitAnswer(i)}
+                >
+                  {answer.text}
+                </MenuOption>
+              </li>
+            {/each}
+          </ul>
+        </MenuBox>
+      {:else}
+        <!-- Searching: find the question the game is currently showing. -->
+        <MenuBox scroll>
+          {#snippet header()}
+            <input class="search" type="search" placeholder="Type to search..." bind:value={search} />
+          {/snippet}
+          <ul class="list">
+            {#each remaining as question (question.id)}
+              <li>
+                <MenuOption
+                  onclick={() => {
+                    search = ''
+                    flow.openQuestion(question)
+                  }}
+                >
+                  {question.text}
+                </MenuOption>
+              </li>
+            {:else}
+              <li class="dim">No matching questions.</li>
+            {/each}
+          </ul>
+        </MenuBox>
+      {/if}
+    {/snippet}
+
+    {#snippet actions()}
+      <IconButton icon="back" label={`Back: ${flow.backAction}`} onclick={() => flow.back()} />
+    {/snippet}
+
+    {#snippet dialogue()}
+      {#if flow.current}
+        <p>{flow.current.text}</p>
+        {#if recommended !== null}
+          <p>Pick <span class="highlight">{flow.current.answers[recommended].text}</span></p>
+        {/if}
+      {:else}
+        <p>Which question is the game asking?</p>
+      {/if}
+    {/snippet}
+  </GameScreen>
+{/if}
+
+<style>
+  .list {
+    list-style: none;
+  }
+
+  .dim {
+    color: var(--text-dim);
+  }
+
+  .highlight {
+    color: var(--text-highlight);
+  }
+
+  .search {
+    display: block;
+    /* Indented past the cursor, so the box lines up with the options' text. */
+    margin: 0 0 calc(4 * var(--px)) calc(10 * var(--px));
+    width: calc(100% - 10 * var(--px));
+    padding: 0 calc(3 * var(--px));
+    border: calc(1 * var(--px)) solid var(--text-dim);
+    background: rgba(0, 0, 0, 0.3);
+    outline: none;
+  }
+
+  .search::placeholder {
+    color: var(--text-dim);
+    opacity: 1;
+  }
+
+  .search:focus {
+    border-color: var(--text);
+  }
+</style>
