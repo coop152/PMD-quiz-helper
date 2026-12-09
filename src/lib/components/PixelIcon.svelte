@@ -25,6 +25,27 @@
       '##..',
       '#...',
     ],
+    // The font has no ♂/♀, so they're drawn here, 8 px tall like its capitals.
+    male: [
+      '...####',
+      '.....##',
+      '....#.#',
+      '.###..#',
+      '#...#..',
+      '#...#..',
+      '#...#..',
+      '.###...',
+    ],
+    female: [
+      '.###.',
+      '#...#',
+      '#...#',
+      '#...#',
+      '.###.',
+      '..#..',
+      '#####',
+      '..#..',
+    ],
   } satisfies Record<string, string[]>
 
   export type IconName = keyof typeof icons

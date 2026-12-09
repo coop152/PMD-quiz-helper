@@ -22,8 +22,8 @@
     let index = 0
     return text.map((paragraph) =>
       (typeof paragraph === 'string' ? [paragraph] : paragraph).flatMap((segment) => {
-        const { text, highlight = false, dim = false } = typeof segment === 'string' ? { text: segment } : segment
-        return [...text].map((char) => ({ char, highlight, dim, index: index++ }))
+        const { text, tone } = typeof segment === 'string' ? { text: segment, tone: undefined } : segment
+        return [...text].map((char) => ({ char, tone, index: index++ }))
       }),
     )
   })
@@ -70,9 +70,8 @@
 <div aria-hidden="true">
   {#each paragraphs as paragraph, p (p)}
     <p>
-      {#each paragraph as { char, highlight, dim, index } (index)}<span
-          class:highlight
-          class:dim
+      {#each paragraph as { char, tone, index } (index)}<span
+          class={tone}
           class:unprinted={index >= shown}>{char}</span
         >{/each}
     </p>
@@ -86,6 +85,10 @@
 
   .dim {
     color: var(--text-dim);
+  }
+
+  .pokemon {
+    color: var(--text-pokemon);
   }
 
   .unprinted {

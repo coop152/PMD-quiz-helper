@@ -30,14 +30,13 @@ export interface Question {
   answers: Answer[]
 }
 
-/** One Pokémon the quiz can give you, and the result that leads to it. */
+/** One Pokémon the quiz can give you, and the results that lead to it. */
 export interface Starter {
   id: string
   species: string
   portrait: string
-  /** TODO: fill in from the walkthroughs linked in PLAN.md. */
-  nature: Nature | null
-  gender: Gender | null
+  /** The nature that gives this Pokémon for each gender. A missing gender means it can't be had as that gender. */
+  natures: Partial<Record<Gender, Nature>>
 }
 
 export interface Game {

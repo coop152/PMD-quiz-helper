@@ -34,13 +34,13 @@ const exampleQuestions: Question[] = [
   },
 ]
 
-function placeholderStarters(species: string[]): Starter[] {
-  return species.map((name) => ({
-    id: name.toLowerCase(),
-    species: name,
+/** Placeholder natures, not the real table. A missing gender is unavailable. */
+function placeholderStarters(table: [species: string, natures: Starter['natures']][]): Starter[] {
+  return table.map(([species, natures]) => ({
+    id: species.toLowerCase(),
+    species,
     portrait: placeholderPortrait,
-    nature: null,
-    gender: null,
+    natures,
   }))
 }
 
@@ -49,13 +49,27 @@ export const games: Game[] = [
     id: 'rescue-team',
     name: 'Red/Blue Rescue Team',
     questions: exampleQuestions,
-    starters: placeholderStarters(['Bulbasaur', 'Charmander', 'Squirtle', 'Pikachu', 'Meowth', 'Psyduck']),
+    starters: placeholderStarters([
+      ['Bulbasaur', { male: 'Hardy', female: 'Docile' }],
+      ['Charmander', { male: 'Brave', female: 'Jolly' }],
+      ['Squirtle', { male: 'Impish', female: 'Naive' }],
+      ['Pikachu', { male: 'Timid', female: 'Hasty' }],
+      ['Meowth', { female: 'Sassy' }],
+      ['Psyduck', { male: 'Calm', female: 'Relaxed' }],
+    ]),
   },
   {
     id: 'explorers',
     name: 'Explorers of Time/Darkness/Sky',
     questions: exampleQuestions,
-    starters: placeholderStarters(['Bulbasaur', 'Charmander', 'Squirtle', 'Pikachu', 'Turtwig', 'Chimchar']),
+    starters: placeholderStarters([
+      ['Bulbasaur', { male: 'Hardy', female: 'Docile' }],
+      ['Charmander', { male: 'Brave', female: 'Jolly' }],
+      ['Squirtle', { male: 'Impish', female: 'Naive' }],
+      ['Pikachu', { male: 'Timid', female: 'Hasty' }],
+      ['Turtwig', { male: 'Lonely' }],
+      ['Chimchar', { male: 'Quirky', female: 'Calm' }],
+    ]),
   },
 ]
 

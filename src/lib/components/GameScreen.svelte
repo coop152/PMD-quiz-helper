@@ -40,8 +40,16 @@
   } = $props()
 
   let typewriter: Typewriter
-  /** Menus and choices are hidden until the dialogue has finished printing. */
+  /** Choices are hidden whenever the dialogue is printing. */
   let printing = $state(true)
+  /**
+   * Menus are hidden only until the screen's first dialogue has printed: they stay put when the dialogue
+   * changes in response to them (e.g. selecting a Pokémon), rather than blinking out.
+   */
+  let introduced = $state(false)
+  $effect.pre(() => {
+    if (!printing) introduced = true
+  })
 </script>
 
 <div class="screen">
@@ -53,13 +61,13 @@
     {/if}
 
     {#if menu}
-      <div class="menus" class:hidden={printing}>
+      <div class="menus" class:hidden={!introduced}>
         {@render menu()}
       </div>
     {/if}
 
     {#if portrait || choices}
-      <div class="above-dialogue">
+      <div class="above-dialogue" class:overlay={title || menu}>
         {#if portrait}
           <div class="portrait pmd-small-frame">
             <Portrait src={portrait.src} alt={portrait.alt} />
@@ -132,6 +140,27 @@
     display: flex;
     align-items: flex-end;
     gap: calc(4 * var(--px));
+  }
+
+  /*
+   * With a title or menu above, the portrait and choices sit over the bottom of the space instead of
+   * taking it from them, so the title/menu stays centred and doesn't move when choices come and go.
+   */
+  .upper {
+    position: relative;
+  }
+
+  .overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 100%;
+    pointer-events: none;
+  }
+
+  .overlay > * {
+    pointer-events: auto;
   }
 
   /* Hidden rather than removed, so nothing shifts when they appear. */

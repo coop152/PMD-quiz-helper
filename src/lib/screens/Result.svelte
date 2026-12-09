@@ -4,21 +4,21 @@
   import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
-  import { highlight } from '../dialogue'
+  import { highlight, pokemon } from '../dialogue'
   import { flow } from '../flow.svelte'
 
   // TODO: work out from flow.history whether the target nature is guaranteed
   // to win, and if not, what the user should do (e.g. restart the quiz).
 </script>
 
-{#if flow.target}
+{#if flow.target && flow.gender}
   {@const target = flow.target}
-  {@const gender = target.gender === 'female' ? 'Girl' : target.gender === 'male' ? 'Boy' : '???'}
+  {@const gender = flow.gender === 'female' ? 'Girl' : 'Boy'}
   <GameScreen
     portrait={{ src: target.portrait, alt: target.species }}
     dialogue={[
       ["When the game asks if you're a boy or a girl, answer ", highlight(gender), '.'],
-      `Your nature should be ${target.nature ?? '???'}, so you'll become ${target.species}!`,
+      [`Your nature should be ${target.natures[flow.gender] ?? '???'}, so you'll become `, pokemon(target.species), '!'],
     ]}
   >
     {#snippet choices()}

@@ -1,4 +1,4 @@
-import type { AnsweredQuestion, Game, Question, Starter } from './data/types'
+import type { AnsweredQuestion, Game, Gender, Question, Starter } from './data/types'
 
 /**
  * Picks the answer to `question` that gives the best chance of the quiz
@@ -9,6 +9,7 @@ import type { AnsweredQuestion, Game, Question, Starter } from './data/types'
 export function recommendAnswer(
   _game: Game,
   _target: Starter,
+  _gender: Gender,
   _history: AnsweredQuestion[],
   _question: Question,
 ): number {

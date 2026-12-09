@@ -8,6 +8,7 @@
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
   import { dim, highlight, type Dialogue } from '../dialogue'
+  import type { Answer } from '../data/types'
   import { flow } from '../flow.svelte'
   import { recommendAnswer } from '../solver'
 
@@ -22,16 +23,22 @@
   )
 
   const recommended = $derived(
-    flow.game && flow.target && flow.current
-      ? recommendAnswer(flow.game, flow.target, flow.history, flow.current)
+    flow.game && flow.target && flow.gender && flow.current
+      ? recommendAnswer(flow.game, flow.target, flow.gender, flow.history, flow.current)
       : null,
   )
+
+  /** E.g. "Timid +2, Quirky +1". */
+  function formatPoints(points: Answer['points']) {
+    const parts = Object.entries(points).map(([nature, n]) => `${nature} ${n > 0 ? '+' : ''}${n}`)
+    return parts.length > 0 ? parts.join(', ') : 'none'
+  }
 
   const dialogue: Dialogue = $derived(
     flow.current
       ? [
         ...(recommended !== null ? [['The best answer is "', highlight(flow.current.answers[recommended].text), '"']] : []),
-          [dim('(Question: "' + flow.current.text + '")')],
+          ...(recommended !== null ? [[dim(`Points: ${formatPoints(flow.current.answers[recommended].points)}`)]] : []),
         ]
       : ['What question did the quiz give you?'],
   )

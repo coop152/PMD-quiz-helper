@@ -6,12 +6,15 @@
   let {
     onclick,
     highlighted = false,
+    selected = false,
     dimmed = false,
     disabled = false,
     children,
   }: {
     onclick?: () => void
     highlighted?: boolean
+    /** Chosen, but not confirmed yet: keeps the cursor on it even when it isn't hovered. */
+    selected?: boolean
     /** Greyed out like a disabled option, but still clickable. */
     dimmed?: boolean
     disabled?: boolean
@@ -19,7 +22,7 @@
   } = $props()
 </script>
 
-<button class="option" class:highlighted class:dimmed {disabled} {onclick}>
+<button class="option" class:highlighted class:selected class:dimmed {disabled} {onclick}>
   <span class="cursor"><PixelIcon name="cursor" shadow /></span>
   {@render children()}
 </button>
@@ -46,8 +49,10 @@
   }
 
   .option:hover .cursor,
-  .option:focus-visible .cursor {
-    visibility: visible;
+  .option:focus-visible .cursor,
+  .selected .cursor {
+    /* Not 'visible', which would show through a hidden menu (e.g. while the dialogue prints). */
+    visibility: inherit;
   }
 
   .option:focus-visible {

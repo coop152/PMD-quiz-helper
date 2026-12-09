@@ -1,12 +1,13 @@
 import { getGame } from './data/games'
-import type { AnsweredQuestion, Game, GameId, Question, Starter } from './data/types'
+import type { AnsweredQuestion, Game, GameId, Gender, Question, Starter } from './data/types'
 
 /**
  * The steps the user goes through, in order:
  *
  *   start   → welcome; start the helper, or view the licenses
  *   game    → pick which PMD game they're playing
- *   pokemon → pick the Pokémon they want to end up as
+ *   pokemon → pick the Pokémon they want to end up as, then the gender
+ *             they'll answer at the end, since the nature depends on it
  *   quiz    → for each question the game asks: find it in the list,
  *             get told which answer to pick, repeat
  *   result  → after the last question the game asks the player's gender:
@@ -23,6 +24,7 @@ class Flow {
   step = $state<Step>('start')
   gameId = $state<GameId | null>(null)
   target = $state<Starter | null>(null)
+  gender = $state<Gender | null>(null)
   /** Questions already answered in this run, oldest first. */
   history = $state<AnsweredQuestion[]>([])
   /** The question currently on the user's screen, if they've found it. */
@@ -44,8 +46,9 @@ class Flow {
     this.step = 'pokemon'
   }
 
-  chooseTarget(starter: Starter) {
+  chooseTarget(starter: Starter, gender: Gender) {
     this.target = starter
+    this.gender = gender
     this.history = []
     this.current = null
     this.step = 'quiz'
@@ -107,6 +110,7 @@ class Flow {
     this.step = 'game'
     this.gameId = null
     this.target = null
+    this.gender = null
     this.history = []
     this.current = null
   }
