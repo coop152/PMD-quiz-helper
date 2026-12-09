@@ -1,28 +1,37 @@
-export type GameId = 'rescue-team' | 'explorers'
+export type GameId = 'rescue-team' | 'explorers-td' | 'explorers-sky'
 
-/** The personality traits the quiz awards points to. */
-export type Nature =
-  | 'Hardy'
-  | 'Docile'
-  | 'Brave'
-  | 'Jolly'
-  | 'Impish'
-  | 'Naive'
-  | 'Timid'
-  | 'Hasty'
-  | 'Sassy'
-  | 'Calm'
-  | 'Relaxed'
-  | 'Lonely'
-  | 'Quirky'
+/** Every personality trait the quizzes award points to. Each game uses some of them (Game.natures). */
+export const NATURES = [
+  'Hardy',
+  'Docile',
+  'Brave',
+  'Jolly',
+  'Impish',
+  'Naive',
+  'Timid',
+  'Hasty',
+  'Sassy',
+  'Calm',
+  'Relaxed',
+  'Lonely',
+  'Quirky',
+  'Bold',
+  'Quiet',
+  'Rash',
+] as const
+
+export type Nature = (typeof NATURES)[number]
 
 export type Gender = 'male' | 'female'
 
 export interface Answer {
   text: string
   /** Points awarded to each trait when this answer is picked. */
-  points: Partial<Record<Nature, number>>
+  points: Points
 }
+
+/** Points for some traits. */
+export type Points = Partial<Record<Nature, number>>
 
 export interface Question {
   id: string
@@ -42,8 +51,19 @@ export interface Starter {
 export interface Game {
   id: GameId
   name: string
+  /** The traits this game's quiz scores: the result is whichever of these has the most points. */
+  natures: readonly Nature[]
   questions: Question[]
   starters: Starter[]
+  /**
+   * Explorers of Sky's opening question, "Did you play Explorers of Time or Explorers of Darkness?".
+   * It gives no points itself, but answering Yes adds `points` for the chosen gender after the gender
+   * question.
+   */
+  returningPlayer?: {
+    question: string
+    points: Record<Gender, Points>
+  }
 }
 
 /** A question the user has been asked, and the answer they gave. */

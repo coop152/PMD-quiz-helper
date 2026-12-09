@@ -8,7 +8,8 @@ import type { AnsweredQuestion, Game, GameId, Gender, Question, Starter } from '
  *   game    → pick which PMD game they're playing
  *   pokemon → pick the Pokémon they want to end up as, then the gender
  *             they'll answer at the end, since the nature depends on it
- *   quiz    → for each question the game asks: find it in the list,
+ *   quiz    → in Explorers of Sky, first the opening question (see
+ *             Game.returningPlayer); then for each question the game asks: find it in the list,
  *             get told which answer to pick, repeat
  *   result  → after the last question the game asks the player's gender:
  *             show what to answer and the expected outcome
@@ -25,6 +26,8 @@ class Flow {
   gameId = $state<GameId | null>(null)
   target = $state<Starter | null>(null)
   gender = $state<Gender | null>(null)
+  /** The answer to Sky's opening question (did you play Time or Darkness?), or null if not answered yet. */
+  returningPlayer = $state<boolean | null>(null)
   /** Questions already answered in this run, oldest first. */
   history = $state<AnsweredQuestion[]>([])
   /** The question currently on the user's screen, if they've found it. */
@@ -49,9 +52,17 @@ class Flow {
   chooseTarget(starter: Starter, gender: Gender) {
     this.target = starter
     this.gender = gender
+    this.returningPlayer = null
     this.history = []
     this.current = null
     this.step = 'quiz'
+  }
+
+  /** Whether the user still has to answer Sky's opening question. */
+  needsReturningPlayer: boolean = $derived(!!this.game?.returningPlayer && this.returningPlayer === null)
+
+  answerReturningPlayer(answer: boolean) {
+    this.returningPlayer = answer
   }
 
   openQuestion(question: Question) {
@@ -77,7 +88,7 @@ class Flow {
         return 'Change game'
       case 'quiz':
         if (this.current) return 'Wrong question'
-        if (this.history.length > 0) return 'Undo last answer'
+        if (this.history.length > 0 || this.returningPlayer !== null) return 'Undo last answer'
         return 'Pick a different Pokémon'
       case 'result':
         return 'Undo last answer'
@@ -97,6 +108,7 @@ class Flow {
       case 'quiz':
         if (this.current) this.current = null
         else if (this.history.length > 0) this.history.pop()
+        else if (this.returningPlayer !== null) this.returningPlayer = null
         else this.step = 'pokemon'
         break
       case 'result':
@@ -111,6 +123,7 @@ class Flow {
     this.gameId = null
     this.target = null
     this.gender = null
+    this.returningPlayer = null
     this.history = []
     this.current = null
   }

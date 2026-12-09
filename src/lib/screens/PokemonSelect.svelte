@@ -48,7 +48,7 @@
       <div class="picker">
         <div class="names">
           <MenuBox>
-            <ul class="list" onpointerleave={() => (hovered = null)} onfocusout={() => (hovered = null)}>
+            <ul class="list starters" onpointerleave={() => (hovered = null)} onfocusout={() => (hovered = null)}>
               {#each game.starters as starter (starter.id)}
                 <li onpointerenter={() => (hovered = starter)} onfocusin={() => (hovered = starter)}>
                   <MenuOption selected={starter.id === selected?.id} onclick={() => (selected = starter)}>
@@ -128,6 +128,14 @@
 
   .list {
     list-style: none;
+  }
+
+  /* At most 8 rows (a menu row is a line plus 1px above and below); the rest scroll. */
+  .starters {
+    max-height: calc(8 * (var(--line-height) + 2 * var(--px)));
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-dim) transparent;
   }
 
   /* A fixed-width column, wide enough for ♂/♀, so the names line up. */

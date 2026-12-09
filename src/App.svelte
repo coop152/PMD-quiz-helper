@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DebugPanel from './lib/components/DebugPanel.svelte'
   import DreamBackground from './lib/components/DreamBackground.svelte'
   import { flow } from './lib/flow.svelte'
   import GameSelect from './lib/screens/GameSelect.svelte'
@@ -26,3 +27,5 @@
     <Result />
   {/if}
 </main>
+
+<DebugPanel />

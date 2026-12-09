@@ -10,7 +10,7 @@
   import { dim, highlight, type Dialogue } from '../dialogue'
   import type { Answer } from '../data/types'
   import { flow } from '../flow.svelte'
-  import { recommendAnswer } from '../solver'
+  import { recommendAnswer, recommendReturningPlayer } from '../solver'
 
   let search = $state('')
 
@@ -28,6 +28,13 @@
       : null,
   )
 
+  /** Sky's opening question: the answer to give, if it's being asked. */
+  const returningPlayer = $derived(
+    flow.needsReturningPlayer && flow.game && flow.target && flow.gender
+      ? recommendReturningPlayer(flow.game, flow.target, flow.gender)
+      : null,
+  )
+
   /** E.g. "Timid +2, Quirky +1". */
   function formatPoints(points: Answer['points']) {
     const parts = Object.entries(points).map(([nature, n]) => `${nature} ${n > 0 ? '+' : ''}${n}`)
@@ -35,7 +42,12 @@
   }
 
   const dialogue: Dialogue = $derived(
-    flow.current
+    returningPlayer !== null && flow.game?.returningPlayer && flow.gender
+      ? [
+          ['The game first asks if you played Explorers of Time or Darkness. Answer "', highlight(returningPlayer ? 'Yes' : 'No'), '"'],
+          [dim(`Yes adds ${formatPoints(flow.game.returningPlayer.points[flow.gender])} after the gender question.`)],
+        ]
+      : flow.current
       ? [
         ...(recommended !== null ? [['The best answer is "', highlight(flow.current.answers[recommended].text), '"']] : []),
           ...(recommended !== null ? [[dim(`Points: ${formatPoints(flow.current.answers[recommended].points)}`)]] : []),
@@ -48,7 +60,24 @@
   {@const target = flow.target}
   <GameScreen portrait={{ src: target.portrait, alt: target.species }} {dialogue}>
     {#snippet choices()}
-      {#if flow.current}
+      {#if returningPlayer !== null}
+        <!-- Sky's opening question. -->
+        <MenuBox>
+          <ul class="list">
+            {#each [true, false] as answer (answer)}
+              <li>
+                <MenuOption
+                  highlighted={answer === returningPlayer}
+                  dimmed={answer !== returningPlayer}
+                  onclick={() => flow.answerReturningPlayer(answer)}
+                >
+                  {answer ? 'Yes' : 'No'}
+                </MenuOption>
+              </li>
+            {/each}
+          </ul>
+        </MenuBox>
+      {:else if flow.current}
         <!-- Answering: the game's answers, with the recommended one marked. -->
         <MenuBox>
           <ul class="list">
