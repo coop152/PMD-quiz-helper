@@ -7,6 +7,7 @@
   import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
+  import { highlight, type Dialogue } from '../dialogue'
   import { flow } from '../flow.svelte'
   import { recommendAnswer } from '../solver'
 
@@ -25,11 +26,20 @@
       ? recommendAnswer(flow.game, flow.target, flow.history, flow.current)
       : null,
   )
+
+  const dialogue: Dialogue = $derived(
+    flow.current
+      ? [
+          flow.current.text,
+          ...(recommended !== null ? [['Pick "', highlight(flow.current.answers[recommended].text), '"']] : []),
+        ]
+      : ['Which question is the game asking?'],
+  )
 </script>
 
 {#if flow.game && flow.target}
   {@const target = flow.target}
-  <GameScreen portrait={{ src: target.portrait, alt: target.species }}>
+  <GameScreen portrait={{ src: target.portrait, alt: target.species }} {dialogue}>
     {#snippet choices()}
       {#if flow.current}
         <!-- Answering: the game's answers, with the recommended one marked. -->
@@ -79,16 +89,6 @@
       <IconButton icon="back" label={`Back: ${flow.backAction}`} onclick={() => flow.back()} />
     {/snippet}
 
-    {#snippet dialogue()}
-      {#if flow.current}
-        <p>{flow.current.text}</p>
-        {#if recommended !== null}
-          <p>Pick "<span class="highlight">{flow.current.answers[recommended].text}</span>"</p>
-        {/if}
-      {:else}
-        <p>Which question is the game asking?</p>
-      {/if}
-    {/snippet}
   </GameScreen>
 {/if}
 
@@ -101,9 +101,6 @@
     color: var(--text-dim);
   }
 
-  .highlight {
-    color: var(--text-highlight);
-  }
 
   .search {
     display: block;

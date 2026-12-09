@@ -1,6 +1,7 @@
+/* Licensed under the SIL OFL 1.1: see the licenses screen and src/assets/fonts/extended-font/. */
 @font-face {
-  font-family: 'PKMN Mystery Dungeon';
-  src: url('./assets/fonts/PKMN-Mystery-Dungeon.ttf') format('truetype');
+  font-family: 'PKMN Mystery Dungeon (Extended)';
+  src: url('./assets/fonts/extended-font/pkmn-mystery-dungeon-extended.otf.woff2') format('woff2');
   font-display: block;
 }
 
@@ -12,19 +13,23 @@
   --text-dim: #b8c0d8;
   --text-highlight: #f8f880;
   --box-fill: rgba(16, 24, 72, 0.8);
+  --box-fill-opaque: #e8e8e8;
+  --text-on-opaque: #202020;
+  --link-on-opaque: #1a4fb0;
   --page-bg: #fbfbe6;
 
   /* Space between a menu box's frame and its text. */
   --menu-box-padding-y: calc(2 * var(--px));
   --menu-box-padding-x: calc(6 * var(--px));
 
-  /* The font is drawn on a 16px em, so this keeps glyphs on whole pixels. */
-  font-family: 'PKMN Mystery Dungeon', monospace;
-  font-size: calc(16 * var(--px));
+  /* The font is drawn on a 9px em, so this keeps glyphs on whole pixels. */
+  font-family: 'PKMN Mystery Dungeon (Extended)', monospace;
+  font-size: calc(9 * var(--px));
   /*
-   * Glyphs take 10px (9 above the baseline, 1 below), so the line height must
-   * be 10 + an even number to keep text on whole pixels. 14 leaves 5px between
-   * one line's descenders and the next line's capitals.
+   * The font's line box is 12px (10 above the baseline, 2 below), so the line
+   * height must be 12 + an even number to keep text on whole pixels. Capitals
+   * are 8px and descenders 1px, so 14 leaves 5px between one line's
+   * descenders and the next line's capitals.
    */
   --line-height: calc(14 * var(--px));
   line-height: var(--line-height);

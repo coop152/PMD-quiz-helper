@@ -9,7 +9,7 @@
 
 {#if flow.game}
   {@const game = flow.game}
-  <GameScreen>
+  <GameScreen dialogue={['Which Pokémon do you want to be?']}>
     {#snippet menu()}
       <MenuBox>
         <ul class="grid">
@@ -29,10 +29,6 @@
       <IconButton icon="back" label={`Back: ${flow.backAction}`} onclick={() => flow.back()} />
     {/snippet}
 
-    {#snippet dialogue()}
-      <!-- <p>You're playing {game.name}.</p> -->
-      <p>Which Pokémon do you want to be?</p>
-    {/snippet}
   </GameScreen>
 {/if}
 

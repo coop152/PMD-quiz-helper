@@ -12,8 +12,10 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import type { Dialogue } from '../dialogue'
   import MenuBox from './MenuBox.svelte'
   import Portrait from './Portrait.svelte'
+  import Typewriter from './Typewriter.svelte'
 
   let {
     menu,
@@ -28,17 +30,21 @@
     choices?: Snippet
     /** Small icon buttons beside the dialogue box, on the left. */
     actions?: Snippet
-    /** The text of the main dialogue box. */
-    dialogue: Snippet
+    /** The text of the main dialogue box, printed a character at a time. */
+    dialogue: Dialogue
     /** A portrait sitting on top of the dialogue box, on the left. */
     portrait?: { src: string; alt: string }
   } = $props()
+
+  let typewriter: Typewriter
+  /** Menus and choices are hidden until the dialogue has finished printing. */
+  let printing = $state(true)
 </script>
 
 <div class="screen">
   <div class="upper">
     {#if menu}
-      <div class="menus">
+      <div class="menus" class:hidden={printing}>
         {@render menu()}
       </div>
     {/if}
@@ -53,7 +59,7 @@
           </div>
         {/if}
         {#if choices}
-          <div class="choices">
+          <div class="choices" class:hidden={printing}>
             {@render choices()}
           </div>
         {/if}
@@ -67,9 +73,11 @@
         {@render actions()}
       </div>
     {/if}
-    <div class="dialogue">
+    <!-- Clicking the dialogue box prints the rest of it immediately, like pressing a button in the game. -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="dialogue" onclick={() => typewriter.skip()}>
       <MenuBox>
-        {@render dialogue()}
+        <Typewriter bind:this={typewriter} text={dialogue} bind:printing />
       </MenuBox>
     </div>
   </div>
@@ -113,6 +121,11 @@
     display: flex;
     align-items: flex-end;
     gap: calc(4 * var(--px));
+  }
+
+  /* Hidden rather than removed, so nothing shifts when they appear. */
+  .hidden {
+    visibility: hidden;
   }
 
   .portrait {

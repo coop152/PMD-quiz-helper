@@ -4,20 +4,23 @@ import type { AnsweredQuestion, Game, GameId, Question, Starter } from './data/t
 /**
  * The steps the user goes through, in order:
  *
+ *   start   → welcome; start the helper, or view the licenses
  *   game    → pick which PMD game they're playing
  *   pokemon → pick the Pokémon they want to end up as
  *   quiz    → for each question the game asks: find it in the list,
  *             get told which answer to pick, repeat
  *   result  → after the last question the game asks the player's gender:
  *             show what to answer and the expected outcome
+ *
+ * plus `licenses`, reached from the start screen.
  */
-export type Step = 'game' | 'pokemon' | 'quiz' | 'result'
+export type Step = 'start' | 'licenses' | 'game' | 'pokemon' | 'quiz' | 'result'
 
 /** How many questions the game asks before the gender question. */
 export const QUIZ_LENGTH = 8
 
 class Flow {
-  step = $state<Step>('game')
+  step = $state<Step>('start')
   gameId = $state<GameId | null>(null)
   target = $state<Starter | null>(null)
   /** Questions already answered in this run, oldest first. */
@@ -26,6 +29,14 @@ class Flow {
   current = $state<Question | null>(null)
 
   game: Game | null = $derived(this.gameId ? getGame(this.gameId) : null)
+
+  start() {
+    this.step = 'game'
+  }
+
+  showLicenses() {
+    this.step = 'licenses'
+  }
 
   chooseGame(id: GameId) {
     this.gameId = id
@@ -54,8 +65,11 @@ class Flow {
   /** What the back button does on the current screen, or null if there's no back button. */
   backAction: string | null = $derived.by(() => {
     switch (this.step) {
-      case 'game':
+      case 'start':
         return null
+      case 'licenses':
+      case 'game':
+        return 'Back to the start'
       case 'pokemon':
         return 'Change game'
       case 'quiz':
@@ -70,6 +84,10 @@ class Flow {
   /** The one back button: steps back through whatever the user did last. */
   back() {
     switch (this.step) {
+      case 'licenses':
+      case 'game':
+        this.step = 'start'
+        break
       case 'pokemon':
         this.step = 'game'
         break

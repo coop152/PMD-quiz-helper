@@ -1,13 +1,14 @@
-<!-- Step 1: which game is the user playing? -->
+<!-- Which game is the user playing? -->
 <script lang="ts">
   import GameScreen from '../components/GameScreen.svelte'
+  import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
   import { games } from '../data/games'
   import { flow } from '../flow.svelte'
 </script>
 
-<GameScreen>
+<GameScreen dialogue={['Which game are you playing?']}>
   {#snippet choices()}
     <MenuBox>
       <ul class="list">
@@ -22,9 +23,8 @@
     </MenuBox>
   {/snippet}
 
-  {#snippet dialogue()}
-    <p>Welcome! This tool helps you get the Pokémon you want from the personality quiz.</p>
-    <p>Which game are you playing?</p>
+  {#snippet actions()}
+    <IconButton icon="back" label={`Back: ${flow.backAction}`} onclick={() => flow.back()} />
   {/snippet}
 </GameScreen>
 

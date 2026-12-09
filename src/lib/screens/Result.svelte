@@ -4,6 +4,7 @@
   import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
+  import { highlight } from '../dialogue'
   import { flow } from '../flow.svelte'
 
   // TODO: work out from flow.history whether the target nature is guaranteed
@@ -12,7 +13,14 @@
 
 {#if flow.target}
   {@const target = flow.target}
-  <GameScreen portrait={{ src: target.portrait, alt: target.species }}>
+  {@const gender = target.gender === 'female' ? 'Girl' : target.gender === 'male' ? 'Boy' : '???'}
+  <GameScreen
+    portrait={{ src: target.portrait, alt: target.species }}
+    dialogue={[
+      ["When the game asks if you're a boy or a girl, answer ", highlight(gender), '.'],
+      `Your nature should be ${target.nature ?? '???'}, so you'll become ${target.species}!`,
+    ]}
+  >
     {#snippet choices()}
       <MenuBox>
         <MenuOption onclick={() => flow.restart()}>Start over</MenuOption>
@@ -23,18 +31,8 @@
       <IconButton icon="back" label={`Back: ${flow.backAction}`} onclick={() => flow.back()} />
     {/snippet}
 
-    {#snippet dialogue()}
-      <p>
-        When the game asks if you're a boy or a girl, answer
-        <span class="highlight">{target.gender === 'female' ? 'Girl' : target.gender === 'male' ? 'Boy' : '???'}</span>.
-      </p>
-      <p>Your nature should be {target.nature ?? '???'}, so you'll become {target.species}!</p>
-    {/snippet}
   </GameScreen>
 {/if}
 
 <style>
-  .highlight {
-    color: var(--text-highlight);
-  }
 </style>
