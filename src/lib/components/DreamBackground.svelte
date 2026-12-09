@@ -32,6 +32,8 @@
     top: 0;
     bottom: 0;
     width: calc(147 * var(--px));
+    /* Slowly cycle both layers through the whole colour wheel. */
+    animation: hue 20s linear infinite;
   }
 
   .left {
@@ -73,7 +75,17 @@
     }
   }
 
+  @keyframes hue {
+    from {
+      filter: hue-rotate(0deg);
+    }
+    to {
+      filter: hue-rotate(360deg);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .edge,
     .layer {
       animation: none;
     }
