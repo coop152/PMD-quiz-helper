@@ -1,7 +1,7 @@
 <!-- A selectable menu row with the game's ▶ cursor on hover/focus. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import PixelIcon from './PixelIcon.svelte'
+  import cursor from '../../assets/icons/pmdsky-cursor.png'
 
   let {
     onclick,
@@ -23,7 +23,7 @@
 </script>
 
 <button class="option" class:highlighted class:selected class:dimmed {disabled} {onclick}>
-  <span class="cursor"><PixelIcon name="cursor" shadow /></span>
+  <img class="cursor" src={cursor} alt="" />
   {@render children()}
 </button>
 
@@ -39,12 +39,14 @@
     cursor: pointer;
   }
 
-  /* The ▶ cursor, bottom-aligned with the text's baseline. */
+  /* The ▶ cursor, centred on the text's capitals. */
   .cursor {
     position: absolute;
-    left: calc(0 * var(--px));
-    top: calc(5 * var(--px));
-    fill: var(--text);
+    left: 0;
+    top: calc(3 * var(--px));
+    width: calc(5 * var(--px));
+    height: calc(11 * var(--px));
+    image-rendering: pixelated;
     visibility: hidden;
   }
 

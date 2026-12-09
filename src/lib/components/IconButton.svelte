@@ -23,17 +23,17 @@
     height: calc(24 * var(--px));
     padding: 0;
     cursor: pointer;
-    fill: var(--text);
+    color: var(--text);
   }
 
   .icon-button:hover,
   .icon-button:focus-visible {
-    fill: var(--text-highlight);
+    color: var(--text-highlight);
     outline: none;
   }
 
   .icon-button:disabled {
-    fill: var(--text-dim);
+    color: var(--text-dim);
     cursor: default;
   }
 </style>

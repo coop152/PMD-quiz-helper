@@ -13,6 +13,5 @@
   .gender-symbol {
     display: inline-block;
     vertical-align: calc(-1 * var(--px));
-    fill: currentColor;
   }
 </style>
