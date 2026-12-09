@@ -10,7 +10,7 @@
   }: { icon: IconName; label: string; onclick?: () => void; disabled?: boolean } = $props()
 </script>
 
-<button class="icon-button pmd-frame" aria-label={label} title={label} {disabled} {onclick}>
+<button class="icon-button pmd-small-frame" aria-label={label} title={label} {disabled} {onclick}>
   <PixelIcon name={icon} shadow />
 </button>
 

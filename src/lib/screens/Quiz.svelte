@@ -7,7 +7,7 @@
   import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
-  import { highlight, type Dialogue } from '../dialogue'
+  import { dim, highlight, type Dialogue } from '../dialogue'
   import { flow } from '../flow.svelte'
   import { recommendAnswer } from '../solver'
 
@@ -30,10 +30,10 @@
   const dialogue: Dialogue = $derived(
     flow.current
       ? [
-          flow.current.text,
-          ...(recommended !== null ? [['Pick "', highlight(flow.current.answers[recommended].text), '"']] : []),
+        ...(recommended !== null ? [['The best answer is "', highlight(flow.current.answers[recommended].text), '"']] : []),
+          [dim('(Question: "' + flow.current.text + '")')],
         ]
-      : ['Which question is the game asking?'],
+      : ['What question did the quiz give you?'],
   )
 </script>
 

@@ -4,15 +4,12 @@
 
   let {
     title,
-    flush = false,
     scroll = false,
     opaque = false,
     header,
     children,
   }: {
     title?: string
-    /** No inner padding: for framing a portrait. */
-    flush?: boolean
     /** Shrink to fit the space available and scroll the contents inside the frame. */
     scroll?: boolean
     /** A solid light-grey fill with dark text instead of the game's see-through one, for long reading. */
@@ -23,7 +20,7 @@
   } = $props()
 </script>
 
-<section class="menu-box pmd-frame" class:flush class:scroll class:opaque>
+<section class="menu-box pmd-frame" class:scroll class:opaque>
   {#if title}
     <h2 class="title">{title}</h2>
   {/if}
@@ -36,10 +33,6 @@
 <style>
   .menu-box {
     padding: var(--menu-box-padding-y) var(--menu-box-padding-x);
-  }
-
-  .flush {
-    padding: 0;
   }
 
   .opaque {

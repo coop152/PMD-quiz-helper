@@ -3,7 +3,7 @@
 
     ┌──────────────────────────────┐
     │                              │
-    │ menu    (centred, optional)  │
+    │ title / menu (centred, opt.) │
     │                              │
     │ [portrait]     [choices]     │  ← sit on top of the dialogue box
     │ [dialogue                  ] │  ← pinned to the bottom of the screen;
@@ -18,12 +18,15 @@
   import Typewriter from './Typewriter.svelte'
 
   let {
+    title,
     menu,
     choices,
     actions,
     dialogue,
     portrait,
   }: {
+    /** A title or logo, centred in the space above the dialogue. Unlike menus, it shows while the dialogue prints. */
+    title?: Snippet
     /** Full-width menu boxes, centred vertically in the space above the dialogue. */
     menu?: Snippet
     /** A choice menu sitting on top of the dialogue box, aligned right. */
@@ -43,6 +46,12 @@
 
 <div class="screen">
   <div class="upper">
+    {#if title}
+      <div class="title">
+        {@render title()}
+      </div>
+    {/if}
+
     {#if menu}
       <div class="menus" class:hidden={printing}>
         {@render menu()}
@@ -52,10 +61,8 @@
     {#if portrait || choices}
       <div class="above-dialogue">
         {#if portrait}
-          <div class="portrait">
-            <MenuBox flush>
-              <Portrait src={portrait.src} alt={portrait.alt} />
-            </MenuBox>
+          <div class="portrait pmd-small-frame">
+            <Portrait src={portrait.src} alt={portrait.alt} />
           </div>
         {/if}
         {#if choices}
@@ -104,6 +111,10 @@
     gap: calc(4 * var(--px));
   }
 
+  .title {
+    margin-block: auto;
+  }
+
   .menus {
     margin-block: auto;
     min-height: 0;
@@ -128,8 +139,15 @@
     visibility: hidden;
   }
 
+  /*
+   * The portrait's small frame fits a 40×40 portrait exactly. It's thinner than the menu frame (7×5), so it lines up by the inside edges instead of the outside:
+   * the portrait's left edge meets the dialogue box's inner left edge, and its bottom edge meets the
+   * choice box's inner bottom edge.
+   */
   .portrait {
     flex-shrink: 0;
+    margin-left: calc((7 - 4) * var(--px));
+    margin-bottom: calc((5 - 4) * var(--px));
   }
 
   .choices {
@@ -149,7 +167,8 @@
   /* Top-aligned, so the first button (back) is in the same place on every screen. */
   .actions {
     position: absolute;
-    top: 0;
+    /* The buttons' small frame is thinner than the dialogue box's (4 vs 5), so line up the inside top edges. */
+    top: calc((5 - 4) * var(--px));
     right: 100%;
     margin-right: calc(2 * var(--px));
     display: flex;

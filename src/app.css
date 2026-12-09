@@ -85,7 +85,7 @@ ol {
 
 /*
  * The game's menu/dialogue frame, as a 9-slice border image.
- * pmdtextbox.png is a 4× upscale. Its corners are 8×6 game px, so the edge
+ * pmdtextbox.png is at the game's pixel size. Its corners are 8×6 px, so the edge
  * slices between them are uniform and tile seamlessly with `repeat`. The frame
  * itself is only 7×5 game px thick: that's the border, and the fill starts there.
  */
@@ -93,8 +93,24 @@ ol {
   border-style: solid;
   border-width: calc(5 * var(--px)) calc(7 * var(--px));
   border-image-source: url('./assets/ui/pmdtextbox.png');
-  border-image-slice: 24 32;
+  border-image-slice: 6 8;
   border-image-width: calc(6 * var(--px)) calc(8 * var(--px));
+  border-image-repeat: repeat;
+  image-rendering: pixelated;
+  background: var(--box-fill);
+  background-clip: padding-box;
+}
+
+/*
+ * The thinner frame for portraits and small buttons, also as a 9-slice border image.
+ * pmdsmallframe.png is 48×48 with 4×4 corners and a 4 px border all round.
+ */
+.pmd-small-frame {
+  border-style: solid;
+  border-width: calc(4 * var(--px));
+  border-image-source: url('./assets/ui/pmdsmallframe.png');
+  border-image-slice: 4;
+  border-image-width: calc(4 * var(--px));
   border-image-repeat: repeat;
   image-rendering: pixelated;
   background: var(--box-fill);
