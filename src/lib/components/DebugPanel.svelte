@@ -23,13 +23,13 @@
 <script lang="ts">
   import { NATURES, type Gender, type Nature } from '../data/types'
   import { flow } from '../flow.svelte'
-  import { natureTotals, returningPlayerBonus, starterFor, topNatures } from '../solver'
+  import { genderQuestionPoints, natureTotals, starterFor, topNatures } from '../solver'
 
-  // The gender question's bonus (Sky) is included once a gender has been chosen.
+  // The gender question's points are included once a gender has been chosen.
   const totals = $derived(
     natureTotals(
       flow.history,
-      flow.game && flow.gender ? returningPlayerBonus(flow.game, flow.gender, flow.returningPlayer) : {},
+      ...(flow.game && flow.gender ? genderQuestionPoints(flow.game, flow.gender, flow.returningPlayer) : []),
     ),
   )
   const scored: readonly Nature[] = $derived(flow.game?.natures ?? NATURES)
@@ -47,7 +47,7 @@
     {#if flow.game?.returningPlayer}
       <p>Played Time/Darkness: {flow.returningPlayer === null ? '?' : flow.returningPlayer ? 'yes' : 'no'}</p>
     {/if}
-    <p>Answered: {flow.history.length}{flow.current ? ` (on "${flow.current.text}")` : ''}</p>
+    <p>Answered: {flow.usedCategories.size}{flow.current ? ` (on "${flow.current.text}")` : ''}</p>
 
     <table>
       <tbody>

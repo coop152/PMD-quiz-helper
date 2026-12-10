@@ -17,7 +17,7 @@
   const remaining = $derived(
     (flow.game?.questions ?? []).filter(
       (q) =>
-        !flow.history.some((h) => h.question.id === q.id) &&
+        !flow.usedCategories.has(q.category) &&
         q.text.toLowerCase().includes(search.trim().toLowerCase()),
     ),
   )

@@ -18,7 +18,7 @@ export function recommendAnswer(
 
 /**
  * The running total of points for every nature after the answers in `history`, plus any `extra`
- * points (e.g. from returningPlayerBonus).
+ * points (e.g. from genderQuestionPoints).
  */
 export function natureTotals(history: AnsweredQuestion[], ...extra: Points[]): Record<Nature, number> {
   const totals = Object.fromEntries(NATURES.map((nature) => [nature, 0])) as Record<Nature, number>
@@ -30,9 +30,12 @@ export function natureTotals(history: AnsweredQuestion[], ...extra: Points[]): R
   return totals
 }
 
-/** The points Sky adds after the gender question if the player said they'd played Time or Darkness. */
-export function returningPlayerBonus(game: Game, gender: Gender, returningPlayer: boolean | null): Points {
-  return (returningPlayer && game.returningPlayer?.points[gender]) || {}
+/**
+ * The points the gender question adds: the game's own (Time and Darkness), plus Sky's bonus if the
+ * player said they'd played Time or Darkness.
+ */
+export function genderQuestionPoints(game: Game, gender: Gender, returningPlayer: boolean | null): Points[] {
+  return [game.genderPoints?.[gender] ?? {}, (returningPlayer && game.returningPlayer?.points[gender]) || {}]
 }
 
 /**

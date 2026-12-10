@@ -1,36 +1,7 @@
-import { NATURES, type Game, type GameId, type Question, type Starter } from './types'
-
-// PLACEHOLDER QUESTIONS: only enough to lay out the screens.
-// The real questions, answers and points come from the walkthroughs linked in PLAN.md.
-
-const exampleQuestions: Question[] = [
-  {
-    id: 'pitch-black-room',
-    text: 'You are suddenly locked inside a pitch-black room! What do you do?',
-    answers: [
-      { text: 'Kick the door.', points: { Timid: 2 } },
-      { text: 'Cry.', points: { Lonely: 2 } },
-      { text: 'Clean it.', points: { Impish: 2, Quirky: 1 } },
-    ],
-  },
-  {
-    id: 'placeholder-2',
-    text: 'Placeholder question two?',
-    answers: [
-      { text: 'Answer A.', points: {} },
-      { text: 'Answer B.', points: {} },
-    ],
-  },
-  {
-    id: 'placeholder-3',
-    text: 'Placeholder question three?',
-    answers: [
-      { text: 'Answer A.', points: {} },
-      { text: 'Answer B.', points: {} },
-      { text: 'Answer C.', points: {} },
-    ],
-  },
-]
+import { explorersSkyQuestions } from './questions/explorers-sky'
+import { explorersTimeDarknessQuestions } from './questions/explorers-time-darkness'
+import { rescueTeamQuestions } from './questions/rescue-team'
+import { NATURES, type Game, type GameId, type Starter } from './types'
 
 /** Portraits keyed by lowercase species, from files named <dex number>-<species>.png. */
 function portraitsBySpecies(files: Record<string, string>): Record<string, string> {
@@ -52,7 +23,7 @@ const rescueTeamNatures = NATURES.filter((n) => !['Bold', 'Quiet', 'Rash'].inclu
 // The starter tables are from Bulbapedia: the Rescue Team walkthrough (Chapter 0, "Gender differences")
 // and the "Personality quiz" article for Explorers.
 
-/** Explorers of Time/Darkness's starters; Sky changes some and adds more. */
+/** Explorers of Time and Darkness's starters; Sky changes some and adds more. */
 const explorersStarters: [string, Starter['natures']][] = [
   ['Bulbasaur', { male: 'Lonely', female: 'Docile' }],
   ['Charmander', { male: 'Docile', female: 'Brave' }],
@@ -87,7 +58,7 @@ export const games: Game[] = [
     id: 'rescue-team',
     name: 'Red/Blue Rescue Team',
     natures: rescueTeamNatures,
-    questions: exampleQuestions,
+    questions: rescueTeamQuestions,
     // From Bulbapedia's walkthrough, Chapter 0, "Gender differences".
     starters: starters(rescueTeamPortraits, [
       ['Bulbasaur', { male: 'Docile', female: 'Calm' }],
@@ -108,18 +79,36 @@ export const games: Game[] = [
       ['Skitty', { female: 'Hasty' }],
     ]),
   },
+  // Time and Darkness share their questions and starters, but the gender question adds different points.
   {
-    id: 'explorers-td',
-    name: 'Explorers of Time/Darkness',
+    id: 'explorers-time',
+    name: 'Explorers of Time',
     natures: NATURES,
-    questions: exampleQuestions,
+    questions: explorersTimeDarknessQuestions,
     starters: starters(explorersPortraits, explorersStarters),
+    // The natures of the Water-type starters.
+    genderPoints: {
+      male: { Jolly: 1, Impish: 1, Quirky: 1, Rash: 1 },
+      female: { Sassy: 1, Lonely: 1, Quirky: 1, Bold: 1 },
+    },
+  },
+  {
+    id: 'explorers-darkness',
+    name: 'Explorers of Darkness',
+    natures: NATURES,
+    questions: explorersTimeDarknessQuestions,
+    starters: starters(explorersPortraits, explorersStarters),
+    // The natures of the Fire-type starters.
+    genderPoints: {
+      male: { Hardy: 1, Docile: 1, Naive: 1, Timid: 1 },
+      female: { Brave: 1, Impish: 1, Calm: 1, Rash: 1 },
+    },
   },
   {
     id: 'explorers-sky',
     name: 'Explorers of Sky',
     natures: NATURES,
-    questions: exampleQuestions,
+    questions: explorersSkyQuestions,
     // Sky drops Munchlax, makes Meowth and Skitty one gender only, and adds Vulpix, Eevee, Phanpy, Shinx and Riolu.
     starters: starters(explorersPortraits, [
       ['Bulbasaur', { male: 'Lonely', female: 'Docile' }],

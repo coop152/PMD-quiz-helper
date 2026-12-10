@@ -18,7 +18,7 @@ import type { AnsweredQuestion, Game, GameId, Gender, Question, Starter } from '
  */
 export type Step = 'start' | 'licenses' | 'game' | 'pokemon' | 'quiz' | 'result'
 
-/** How many questions the game asks before the gender question. */
+/** How many questions the game asks before the gender question (not counting follow-ups, see Answer.followUp). */
 export const QUIZ_LENGTH = 8
 
 class Flow {
@@ -69,11 +69,27 @@ class Flow {
     this.current = question
   }
 
+  /** Categories already asked about; the game asks one question from each. */
+  usedCategories: Set<string> = $derived(new Set(this.history.map((h) => h.question.category)))
+
+  /** The follow-up the last answer led to, if any. */
+  private get pendingFollowUp(): Question | undefined {
+    const last = this.history.at(-1)
+    return last?.question.answers[last.answerIndex].followUp
+  }
+
   submitAnswer(answerIndex: number) {
     if (!this.current) return
     this.history.push({ question: this.current, answerIndex })
-    this.current = null
-    if (this.history.length >= QUIZ_LENGTH) this.step = 'result'
+    // A follow-up is asked straight away, as part of the same question.
+    this.current = this.pendingFollowUp ?? null
+    if (!this.current && this.usedCategories.size >= QUIZ_LENGTH) this.step = 'result'
+  }
+
+  /** Undo the last answer. If it was to a follow-up, it's asked again, since it can't be skipped. */
+  private undoAnswer() {
+    const undone = this.history.pop()
+    if (undone && undone.question.id === this.pendingFollowUp?.id) this.current = undone.question
   }
 
   /** What the back button does on the current screen, or null if there's no back button. */
@@ -87,7 +103,7 @@ class Flow {
       case 'pokemon':
         return 'Change game'
       case 'quiz':
-        if (this.current) return 'Wrong question'
+        if (this.current) return this.current.id === this.pendingFollowUp?.id ? 'Undo last answer' : 'Wrong question'
         if (this.history.length > 0 || this.returningPlayer !== null) return 'Undo last answer'
         return 'Pick a different Pokémon'
       case 'result':
@@ -106,13 +122,16 @@ class Flow {
         this.step = 'game'
         break
       case 'quiz':
-        if (this.current) this.current = null
-        else if (this.history.length > 0) this.history.pop()
+        if (this.current && this.current.id === this.pendingFollowUp?.id) {
+          // On a follow-up: undo the answer that led to it, and ask that question again.
+          this.current = this.history.pop()!.question
+        } else if (this.current) this.current = null
+        else if (this.history.length > 0) this.undoAnswer()
         else if (this.returningPlayer !== null) this.returningPlayer = null
         else this.step = 'pokemon'
         break
       case 'result':
-        this.history.pop()
+        this.undoAnswer()
         this.step = 'quiz'
         break
     }

@@ -6,7 +6,7 @@
   import MenuOption from '../components/MenuOption.svelte'
   import { highlight, pokemon, type Dialogue, type Segment } from '../dialogue'
   import { flow } from '../flow.svelte'
-  import { natureTotals, outcomeFor, returningPlayerBonus, starterFor } from '../solver'
+  import { natureTotals, outcomeFor, genderQuestionPoints, starterFor } from '../solver'
 
   /** "A", "A and B", "A, B and C". */
   function list(items: Segment[]): Segment[] {
@@ -22,7 +22,7 @@
       highlight(gender === 'female' ? 'Girl' : 'Boy'),
       '.',
     ]
-    const totals = natureTotals(flow.history, returningPlayerBonus(game, gender, flow.returningPlayer))
+    const totals = natureTotals(flow.history, ...genderQuestionPoints(game, gender, flow.returningPlayer))
     const outcome = outcomeFor(game, totals, nature)
     switch (outcome.kind) {
       case 'certain':
