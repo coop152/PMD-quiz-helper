@@ -23,14 +23,19 @@
 <script lang="ts">
   import { NATURES, type Gender, type Nature } from '../data/types'
   import { flow } from '../flow.svelte'
-  import { genderQuestionPoints, natureTotals, starterFor, topNatures } from '../solver'
+  import { bestPossibleGain, recommendAnswer, starterFor, topNatures } from '../solver'
 
-  // The gender question's points are included once a gender has been chosen.
-  const totals = $derived(
-    natureTotals(
-      flow.history,
-      ...(flow.game && flow.gender ? genderQuestionPoints(flow.game, flow.gender, flow.returningPlayer) : []),
-    ),
+  // Includes the gender question's points once a gender has been chosen.
+  const totals = $derived(flow.totals)
+  const recommendation = $derived(
+    flow.game && flow.targetNature && flow.current
+      ? recommendAnswer(flow.game, flow.targetNature, totals, flow.current)
+      : null,
+  )
+  const maxGain = $derived(
+    flow.game && flow.targetNature
+      ? bestPossibleGain(flow.game, flow.usedCategories, flow.questionsLeft, flow.targetNature)
+      : null,
   )
   const scored: readonly Nature[] = $derived(flow.game?.natures ?? NATURES)
   const natures = $derived(flow.game ? topNatures(flow.game, totals) : [])
@@ -76,7 +81,16 @@
       </p>
     {/each}
     {#if flow.target}
-      <p>Target: {flow.target.species}</p>
+      <p>Target: {flow.target.species}{flow.targetNature ? ` (${flow.targetNature})` : ''}</p>
+    {/if}
+    {#if maxGain !== null}
+      <p>Questions left: {flow.questionsLeft}, best possible gain: +{maxGain}</p>
+    {/if}
+    {#if recommendation && flow.current}
+      <p>
+        Pick: <strong>{flow.current.answers[recommendation.index].text}</strong><br />
+        Margins: {recommendation.key.join(' ')}
+      </p>
     {/if}
   </aside>
 {/if}

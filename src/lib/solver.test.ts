@@ -1,0 +1,192 @@
+import { describe, expect, it } from 'vitest'
+import { games, getGame } from './data/games'
+import type { Answer, Game, Gender, Nature, Question, Starter } from './data/types'
+import {
+  bestPossibleGain,
+  genderQuestionPoints,
+  marginKey,
+  natureTotals,
+  outcomeFor,
+  reachability,
+  recommendAnswer,
+  recommendReturningPlayer,
+  type Totals,
+} from './solver'
+
+const rescueTeam = getGame('rescue-team')
+
+/** Totals with the given points and 0 for every other nature. */
+function totals(points: Partial<Totals> = {}): Totals {
+  return { ...natureTotals([]), ...points }
+}
+
+/** The game's question whose text includes `text`. */
+function question(game: Game, text: string): Question {
+  const found = game.questions.find((q) => q.text.includes(text))
+  if (!found) throw new Error(`No question matching "${text}"`)
+  return found
+}
+
+function pick(game: Game, target: Nature, t: Totals, text: string): string {
+  const q = question(game, text)
+  return q.answers[recommendAnswer(game, target, t, q).index].text
+}
+
+describe('recommendAnswer: the worked examples (Rescue Team, Pikachu ♂ = Impish)', () => {
+  it('1: raises the target', () => {
+    expect(pick(rescueTeam, 'Impish', totals(), 'Do you like pranks?')).toBe('Yes.')
+  })
+
+  it('2: raises the target even if a rival gets some too, as long as the target stays ahead', () => {
+    expect(pick(rescueTeam, 'Impish', totals(), 'pitch-black room')).toBe('Clean it.')
+  })
+
+  it("3: won't raise the target if it puts a rival in the lead", () => {
+    expect(pick(rescueTeam, 'Impish', totals({ Impish: 2, Brave: 2 }), 'A human hand')).toBe('Scream and run.')
+  })
+
+  it('4: spreads stray points over low natures rather than stacking them', () => {
+    expect(pick(rescueTeam, 'Impish', totals({ Impish: 4, Brave: 4 }), 'You win a lottery!')).toBe('Save it.')
+  })
+
+  it("5: counts the gender question's points (Explorers of Time ♂, Piplup = Impish)", () => {
+    const time = getGame('explorers-time')
+    const t = natureTotals([], ...genderQuestionPoints(time, 'male', null))
+    expect(t).toMatchObject({ Impish: 1, Rash: 1, Jolly: 1, Quirky: 1 })
+    // "Yes." gives Rash +4, Lonely +4: Rash 5 would beat Impish 1 by 4. "No." gives Hardy +2: only 1 behind.
+    expect(pick(time, 'Impish', t, 'accidentally revealed a personal secret')).toBe('No.')
+  })
+})
+
+describe('recommendAnswer: edge cases', () => {
+  it('values an answer with a follow-up by its best follow-up answer', () => {
+    const alien = question(rescueTeam, 'alien invasion')
+    const choice = recommendAnswer(rescueTeam, 'Brave', totals(), alien)
+    expect(alien.answers[choice.index].text).toBe('Fight.')
+    // Worth as much as Fight + Refuse (Brave +4).
+    expect(choice.key).toEqual(marginKey(rescueTeam, totals({ Brave: 4 }), 'Brave'))
+
+    const followUp = alien.answers[choice.index].followUp!
+    expect(followUp.answers[recommendAnswer(rescueTeam, 'Brave', totals(), followUp).index].text).toBe('Refuse.')
+  })
+
+  it("fights the aliens for the sake of a harmless follow-up answer when that's the least bad option", () => {
+    // Nothing here helps Hardy. Fight then Rule spreads +1 over Sassy and Relaxed, which beats Run (Timid +2)
+    // and Ignore (Relaxed +2); Fight then Refuse (Brave +4) would be the worst.
+    const alien = question(rescueTeam, 'alien invasion')
+    expect(pick(rescueTeam, 'Hardy', totals(), 'alien invasion')).toBe('Fight.')
+    const followUp = alien.answers[0].followUp!
+    expect(followUp.answers[recommendAnswer(rescueTeam, 'Hardy', totals(), followUp).index].text).toBe(
+      'Rule with the aliens.',
+    )
+  })
+
+  it('breaks exact ties by picking the answer listed first', () => {
+    // Kick (Timid +2) and Cry (Lonely +2) leave Hardy equally placed; Clean (Impish +2, Quirky +1) is worse.
+    expect(pick(rescueTeam, 'Hardy', totals(), 'pitch-black room')).toBe('Kick the door.')
+  })
+
+  it('picks the least harmful answer when none helps the target', () => {
+    // Nothing gives Lonely points: "Love them!" stacks 2 on Jolly, "Don't care." spreads 1 + 1.
+    expect(pick(rescueTeam, 'Lonely', totals(), 'summer festival')).toBe("Don't care.")
+  })
+})
+
+describe('reachability', () => {
+  const gain = bestPossibleGain(rescueTeam, new Set(), 8, 'Impish')
+
+  it('adds up the best category gains for the questions left', () => {
+    expect(gain).toBeGreaterThan(0)
+    expect(bestPossibleGain(rescueTeam, new Set(), 0, 'Impish')).toBe(0)
+    expect(bestPossibleGain(rescueTeam, new Set(), 1, 'Impish')).toBe(2) // Rescue Team never gives more than +2 Impish
+    // Used categories don't count: the Impish category's +2 answers are gone, but others still give +2.
+    expect(bestPossibleGain(rescueTeam, new Set(['Impish']), 1, 'Impish')).toBe(2)
+  })
+
+  it('is possible while the target can still overtake the leader', () => {
+    expect(reachability(rescueTeam, totals({ Brave: gain - 1 }), 'Impish', new Set(), 8)).toBe('possible')
+  })
+
+  it('is at best a tie when the target can only draw level', () => {
+    expect(reachability(rescueTeam, totals({ Brave: gain }), 'Impish', new Set(), 8)).toBe('tie')
+  })
+
+  it('is impossible when even the best case falls short', () => {
+    expect(reachability(rescueTeam, totals({ Brave: gain + 1 }), 'Impish', new Set(), 8)).toBe('impossible')
+  })
+})
+
+/** A small seeded random number generator (mulberry32), so the simulation is repeatable. */
+function rng(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/**
+ * Plays one random quiz: 8 random categories, a random question from each. `choose` picks each answer.
+ * Returns whether the target wins outright.
+ */
+function playQuiz(
+  game: Game,
+  starter: Starter,
+  gender: Gender,
+  random: () => number,
+  choose: (t: Totals, q: Question) => number,
+): boolean {
+  const target = starter.natures[gender]!
+  const returningPlayer = game.returningPlayer ? recommendReturningPlayer(game, starter, gender) : null
+  const categories = [...new Set(game.questions.map((q) => q.category))].sort(() => random() - 0.5).slice(0, 8)
+  let t = natureTotals([], ...genderQuestionPoints(game, gender, returningPlayer))
+  for (const category of categories) {
+    const options = game.questions.filter((q) => q.category === category)
+    let q: Question | undefined = options[Math.floor(random() * options.length)]
+    while (q) {
+      const answer: Answer = q.answers[choose(t, q)]
+      t = natureTotals([], t, answer.points)
+      q = answer.followUp
+    }
+  }
+  return outcomeFor(game, t, target).kind === 'certain'
+}
+
+describe('simulation', () => {
+  it('wins far more often than random answers, and never needlessly lets a rival lead', () => {
+    const random = rng(1)
+    let solverWins = 0
+    let randomWins = 0
+    let runs = 0
+    const rates: string[] = []
+
+    for (const game of games) {
+      for (const starter of game.starters) {
+        for (const [gender, target] of Object.entries(starter.natures) as [Gender, Nature][]) {
+          let wins = 0
+          for (let i = 0; i < 100; i++) {
+            runs++
+            const won = playQuiz(game, starter, gender, random, (t, q) => {
+              const choice = recommendAnswer(game, target, t, q)
+              // If any answer keeps the target level or ahead of every rival, the pick must too.
+              const closest = q.answers.map((a) => recommendAnswer(game, target, t, { ...q, answers: [a] }).key[0])
+              if (Math.max(...closest) >= 0) expect(choice.key[0]).toBeGreaterThanOrEqual(0)
+              return choice.index
+            })
+            if (won) wins++
+            if (playQuiz(game, starter, gender, random, (_, q) => Math.floor(random() * q.answers.length))) randomWins++
+          }
+          solverWins += wins
+          rates.push(`${game.id} ${starter.species} ${gender}: ${wins}%`)
+        }
+      }
+    }
+
+    console.log(
+      `Solver won ${((100 * solverWins) / runs).toFixed(1)}% of ${runs} quizzes; random answers won ${((100 * randomWins) / runs).toFixed(1)}%.\n` +
+        rates.join('\n'),
+    )
+    expect(solverWins).toBeGreaterThan(randomWins * 3)
+  })
+})

@@ -6,7 +6,7 @@
   import MenuOption from '../components/MenuOption.svelte'
   import { highlight, pokemon, type Dialogue, type Segment } from '../dialogue'
   import { flow } from '../flow.svelte'
-  import { natureTotals, outcomeFor, genderQuestionPoints, starterFor } from '../solver'
+  import { outcomeFor, starterFor } from '../solver'
 
   /** "A", "A and B", "A, B and C". */
   function list(items: Segment[]): Segment[] {
@@ -22,11 +22,10 @@
       highlight(gender === 'female' ? 'Girl' : 'Boy'),
       '.',
     ]
-    const totals = natureTotals(flow.history, ...genderQuestionPoints(game, gender, flow.returningPlayer))
-    const outcome = outcomeFor(game, totals, nature)
+    const outcome = outcomeFor(game, flow.totals, nature)
     switch (outcome.kind) {
       case 'certain':
-        return [answer, [`Your nature should be ${nature}, so you'll become `, pokemon(target.species), '!']]
+        return [answer, ["Your nature should be ", highlight(nature), ", and you'll be a ", pokemon(target.species), '!']]
       case 'tie': {
         const species = outcome.natures.map((n) => starterFor(game, n, gender)?.species ?? `a ${n} Pokémon`)
         return [
@@ -34,7 +33,7 @@
           [
             'Answer ',
             highlight(gender === 'female' ? 'Girl' : 'Boy'),
-            " at the end. If you don't get ",
+            " at the end: If you don't get ",
             pokemon(target.species),
             ', restart the game and try again!',
           ],

@@ -7,10 +7,10 @@
   import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
-  import { dim, highlight, type Dialogue } from '../dialogue'
+  import { dim, highlight, pokemon, type Dialogue } from '../dialogue'
   import type { Answer } from '../data/types'
   import { flow } from '../flow.svelte'
-  import { recommendAnswer, recommendReturningPlayer } from '../solver'
+  import { reachability, recommendAnswer, recommendReturningPlayer } from '../solver'
 
   let search = $state('')
 
@@ -23,9 +23,16 @@
   )
 
   const recommended = $derived(
-    flow.game && flow.target && flow.gender && flow.current
-      ? recommendAnswer(flow.game, flow.target, flow.gender, flow.history, flow.current)
+    flow.game && flow.targetNature && flow.current
+      ? recommendAnswer(flow.game, flow.targetNature, flow.totals, flow.current).index
       : null,
+  )
+
+  /** Whether the target can still be reached with the questions left, checked between questions. */
+  const reach = $derived(
+    flow.game && flow.targetNature && !flow.current
+      ? reachability(flow.game, flow.totals, flow.targetNature, flow.usedCategories, flow.questionsLeft)
+      : 'possible',
   )
 
   /** Sky's opening question: the answer to give, if it's being asked. */
@@ -34,6 +41,10 @@
       ? recommendReturningPlayer(flow.game, flow.target, flow.gender)
       : null,
   )
+
+  function pointsLine(answer: Answer) {
+    return answer.followUp ? 'Points: none (leads to another question)' : `Points: ${formatPoints(answer.points)}`
+  }
 
   /** E.g. "Timid +2, Quirky +1". */
   function formatPoints(points: Answer['points']) {
@@ -44,15 +55,23 @@
   const dialogue: Dialogue = $derived(
     returningPlayer !== null && flow.game?.returningPlayer && flow.gender
       ? [
-          ['The game first asks if you played Explorers of Time or Darkness. Answer "', highlight(returningPlayer ? 'Yes' : 'No'), '"'],
-          [dim(`Yes adds ${formatPoints(flow.game.returningPlayer.points[flow.gender])} after the gender question.`)],
+          ['The game first asks if you played Explorers of Time or Darkness. Answer "', highlight(returningPlayer ? 'Yes' : 'No'), '".'],
+          [dim(`Yes adds ${formatPoints(flow.game.returningPlayer.points[flow.gender])} at the end.`)],
         ]
       : flow.current
       ? [
         ...(recommended !== null ? [['The best answer is "', highlight(flow.current.answers[recommended].text), '"']] : []),
-          ...(recommended !== null ? [[dim(`Points: ${formatPoints(flow.current.answers[recommended].points)}`)]] : []),
+          ...(recommended !== null ? [[dim(pointsLine(flow.current.answers[recommended]))]] : []),
         ]
-      : ['What question did the quiz give you?'],
+      : reach === 'impossible' && flow.target
+        ? [
+            [
+              'The questions so far make ',
+              pokemon(flow.target.species),
+              " impossible to get. Restart the game and try again!",
+            ],
+          ]
+        : ['What question did the quiz give you?'],
   )
 </script>
 
@@ -94,6 +113,11 @@
               </li>
             {/each}
           </ul>
+        </MenuBox>
+      {:else if reach === 'impossible'}
+        <!-- The target is out of reach: no point carrying on. The back button can still undo. -->
+        <MenuBox>
+          <MenuOption onclick={() => flow.restart()}>Start over</MenuOption>
         </MenuBox>
       {:else}
         <!-- Searching: find the question the game is currently showing. -->

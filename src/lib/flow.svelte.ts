@@ -1,5 +1,6 @@
 import { getGame } from './data/games'
-import type { AnsweredQuestion, Game, GameId, Gender, Question, Starter } from './data/types'
+import type { AnsweredQuestion, Game, GameId, Gender, Nature, Question, Starter } from './data/types'
+import { genderQuestionPoints, natureTotals, type Totals } from './solver'
 
 /**
  * The steps the user goes through, in order:
@@ -71,6 +72,23 @@ class Flow {
 
   /** Categories already asked about; the game asks one question from each. */
   usedCategories: Set<string> = $derived(new Set(this.history.map((h) => h.question.category)))
+
+  /** How many more questions the game will ask (not counting follow-ups). */
+  questionsLeft: number = $derived(QUIZ_LENGTH - this.usedCategories.size)
+
+  /** The nature the user is aiming for. */
+  targetNature: Nature | null = $derived((this.gender && this.target?.natures[this.gender]) || null)
+
+  /**
+   * The points so far, plus what the gender question will add (which is already certain once a gender
+   * is chosen): the totals the quiz would end on if no more questions were asked.
+   */
+  totals: Totals = $derived(
+    natureTotals(
+      this.history,
+      ...(this.game && this.gender ? genderQuestionPoints(this.game, this.gender, this.returningPlayer) : []),
+    ),
+  )
 
   /** The follow-up the last answer led to, if any. */
   private get pendingFollowUp(): Question | undefined {
