@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { games, getGame } from './data/games'
-import type { Answer, Game, Gender, Nature, Question, Starter } from './data/types'
+import type { Answer, Game, Gender, Nature, Question } from './data/types'
 import {
+  answerKey,
   bestPossibleGain,
   genderQuestionPoints,
   marginKey,
@@ -126,20 +127,30 @@ function rng(seed: number) {
   }
 }
 
+/** Shuffles `items` in place (Fisher–Yates). */
+function shuffle<T>(items: T[], random: () => number): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    const swap = items[i]
+    items[i] = items[j]
+    items[j] = swap
+  }
+  return items
+}
+
 /**
  * Plays one random quiz: 8 random categories, a random question from each. `choose` picks each answer.
  * Returns whether the target wins outright.
  */
 function playQuiz(
   game: Game,
-  starter: Starter,
+  target: Nature,
   gender: Gender,
   random: () => number,
   choose: (t: Totals, q: Question) => number,
 ): boolean {
-  const target = starter.natures[gender]!
-  const returningPlayer = game.returningPlayer ? recommendReturningPlayer(game, starter, gender) : null
-  const categories = [...new Set(game.questions.map((q) => q.category))].sort(() => random() - 0.5).slice(0, 8)
+  const returningPlayer = game.returningPlayer ? recommendReturningPlayer(game, target, gender) : null
+  const categories = shuffle([...new Set(game.questions.map((q) => q.category))], random).slice(0, 8)
   let t = natureTotals([], ...genderQuestionPoints(game, gender, returningPlayer))
   for (const category of categories) {
     const options = game.questions.filter((q) => q.category === category)
@@ -167,15 +178,15 @@ describe('simulation', () => {
           let wins = 0
           for (let i = 0; i < 100; i++) {
             runs++
-            const won = playQuiz(game, starter, gender, random, (t, q) => {
+            const won = playQuiz(game, target, gender, random, (t, q) => {
               const choice = recommendAnswer(game, target, t, q)
               // If any answer keeps the target level or ahead of every rival, the pick must too.
-              const closest = q.answers.map((a) => recommendAnswer(game, target, t, { ...q, answers: [a] }).key[0])
+              const closest = q.answers.map((a) => answerKey(game, t, target, a)[0])
               if (Math.max(...closest) >= 0) expect(choice.key[0]).toBeGreaterThanOrEqual(0)
               return choice.index
             })
             if (won) wins++
-            if (playQuiz(game, starter, gender, random, (_, q) => Math.floor(random() * q.answers.length))) randomWins++
+            if (playQuiz(game, target, gender, random, (_, q) => Math.floor(random() * q.answers.length))) randomWins++
           }
           solverWins += wins
           rates.push(`${game.id} ${starter.species} ${gender}: ${wins}%`)

@@ -22,8 +22,9 @@
     let index = 0
     return text.map((paragraph) =>
       (typeof paragraph === 'string' ? [paragraph] : paragraph).flatMap((segment) => {
-        const { text, tone } = typeof segment === 'string' ? { text: segment, tone: undefined } : segment
-        return [...text].map((char) => ({ char, tone, index: index++ }))
+        if (typeof segment === 'string') segment = { text: segment }
+        const tone = segment.tone
+        return [...segment.text].map((char) => ({ char, tone, index: index++ }))
       }),
     )
   })
@@ -36,8 +37,9 @@
   // Restart printing whenever the text changes. `.pre` resets before the DOM
   // updates, so new text never flashes up fully printed.
   $effect.pre(() => {
-    const count = total
+    // Reading plainText makes the effect re-run when the text changes, even if its length doesn't.
     void plainText
+    const count = total
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       shown = count

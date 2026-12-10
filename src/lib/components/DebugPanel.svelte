@@ -25,11 +25,9 @@
   import { flow } from '../flow.svelte'
   import { bestPossibleGain, recommendAnswer, starterFor, topNatures } from '../solver'
 
-  // Includes the gender question's points once a gender has been chosen.
-  const totals = $derived(flow.totals)
   const recommendation = $derived(
     flow.game && flow.targetNature && flow.current
-      ? recommendAnswer(flow.game, flow.targetNature, totals, flow.current)
+      ? recommendAnswer(flow.game, flow.targetNature, flow.totals, flow.current)
       : null,
   )
   const maxGain = $derived(
@@ -38,8 +36,14 @@
       : null,
   )
   const scored: readonly Nature[] = $derived(flow.game?.natures ?? NATURES)
-  const natures = $derived(flow.game ? topNatures(flow.game, totals) : [])
+  /** The natures with the most points: the quiz's result if it ended now. */
+  const leaders = $derived(flow.game ? topNatures(flow.game, flow.totals) : [])
   const genders: Gender[] = $derived(flow.gender ? [flow.gender] : ['male', 'female'])
+
+  function yesNo(answer: boolean | null) {
+    if (answer === null) return '?'
+    return answer ? 'yes' : 'no'
+  }
 </script>
 
 {#if open}
@@ -50,24 +54,24 @@
     </header>
 
     {#if flow.game?.returningPlayer}
-      <p>Played Time/Darkness: {flow.returningPlayer === null ? '?' : flow.returningPlayer ? 'yes' : 'no'}</p>
+      <p>Played Time/Darkness: {yesNo(flow.returningPlayer)}</p>
     {/if}
     <p>Answered: {flow.usedCategories.size}{flow.current ? ` (on "${flow.current.text}")` : ''}</p>
 
     <table>
       <tbody>
         {#each scored as n (n)}
-          <tr class:top={natures.includes(n)}>
+          <tr class:top={leaders.includes(n)}>
             <td>{n}</td>
-            <td>{totals[n]}</td>
+            <td>{flow.totals[n]}</td>
           </tr>
         {/each}
       </tbody>
     </table>
 
     <p>
-      {natures.length > 1 ? `Tie (1 in ${natures.length} each)` : 'Nature'}:
-      <strong>{natures.join(', ')}</strong>
+      {leaders.length > 1 ? `Tie (1 in ${leaders.length} each)` : 'Nature'}:
+      <strong>{leaders.join(', ')}</strong>
     </p>
     {#each genders as gender (gender)}
       {@const game = flow.game}
@@ -75,7 +79,7 @@
         As {gender}:
         <strong>
           {game
-            ? natures.map((n) => starterFor(game, n, gender)?.species ?? `nothing (${n})`).join(', ')
+            ? leaders.map((n) => starterFor(game, n, gender)?.species ?? `nothing (${n})`).join(', ')
             : 'pick a game first'}
         </strong>
       </p>

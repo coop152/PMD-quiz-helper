@@ -8,7 +8,6 @@
     highlighted = false,
     selected = false,
     dimmed = false,
-    disabled = false,
     children,
   }: {
     onclick?: () => void
@@ -17,12 +16,11 @@
     selected?: boolean
     /** Greyed out like a disabled option, but still clickable. */
     dimmed?: boolean
-    disabled?: boolean
     children: Snippet
   } = $props()
 </script>
 
-<button class="option" class:highlighted class:selected class:dimmed {disabled} {onclick}>
+<button class="option" class:highlighted class:selected class:dimmed {onclick}>
   <img class="cursor" src={cursor} alt="" />
   {@render children()}
 </button>
@@ -67,14 +65,5 @@
 
   .dimmed {
     color: var(--text-dim);
-  }
-
-  .option:disabled {
-    color: var(--text-dim);
-    cursor: default;
-  }
-
-  .option:disabled .cursor {
-    visibility: hidden;
   }
 </style>

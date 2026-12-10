@@ -3,13 +3,11 @@
   import type { Snippet } from 'svelte'
 
   let {
-    title,
     scroll = false,
     opaque = false,
     header,
     children,
   }: {
-    title?: string
     /** Shrink to fit the space available and scroll the contents inside the frame. */
     scroll?: boolean
     /** A solid light-grey fill with dark text instead of the game's see-through one, for long reading. */
@@ -21,9 +19,6 @@
 </script>
 
 <section class="menu-box pmd-frame" class:scroll class:opaque>
-  {#if title}
-    <h2 class="title">{title}</h2>
-  {/if}
   {@render header?.()}
   <div class="content">
     {@render children()}
@@ -55,10 +50,5 @@
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--text-dim) transparent;
-  }
-
-  .title {
-    color: var(--text-highlight);
-    margin-bottom: calc(4 * var(--px));
   }
 </style>

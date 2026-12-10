@@ -14,7 +14,7 @@
   --text-highlight: #f8f800;
   /* Pokémon names, as in the games. */
   --text-pokemon: #00f800;
-  --box-fill: rgba(51, 51, 51, 1);
+  --box-fill: #333333;
   --box-fill-opaque: #e8e8e8;
   --text-on-opaque: #202020;
   --link-on-opaque: #1a4fb0;

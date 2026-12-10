@@ -4,39 +4,36 @@
   import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
-  import { highlight, pokemon, type Dialogue, type Segment } from '../dialogue'
+  import { genderAnswers, highlight, pokemon, type Dialogue, type Paragraph, type Segment } from '../dialogue'
   import { flow } from '../flow.svelte'
   import { outcomeFor, starterFor } from '../solver'
 
   /** "A", "A and B", "A, B and C". */
   function list(items: Segment[]): Segment[] {
-    return items.flatMap((item, i) => [...(i === 0 ? [] : [i === items.length - 1 ? ' and ' : ', ']), item])
+    const result: Segment[] = []
+    for (let i = 0; i < items.length; i++) {
+      if (i === items.length - 1 && i > 0) result.push(' and ')
+      else if (i > 0) result.push(', ')
+      result.push(items[i])
+    }
+    return result
   }
 
   const dialogue: Dialogue = $derived.by(() => {
-    const { game, target, gender } = flow
-    if (!game || !target || !gender) return []
-    const nature = target.natures[gender]!
-    const answer: Dialogue[number] = [
-      "When the game asks if you're a boy or a girl, answer ",
-      highlight(gender === 'female' ? 'Girl' : 'Boy'),
-      '.',
-    ]
-    const outcome = outcomeFor(game, flow.totals, nature)
+    const { game, target, gender, targetNature } = flow
+    if (!game || !target || !gender || !targetNature) return []
+    const answer = highlight(genderAnswers[gender])
+    const outcome = outcomeFor(game, flow.totals, targetNature)
     switch (outcome.kind) {
-      case 'certain':
-        return [answer, ["Your nature should be ", highlight(nature), ", and you'll be a ", pokemon(target.species), '!']]
+      case 'certain': {
+        const intro: Paragraph = ["When the game asks if you're a boy or a girl, answer ", answer, '.']
+        return [intro, ['Your nature should be ', highlight(targetNature), ", and you'll be a ", pokemon(target.species), '!']]
+      }
       case 'tie': {
         const species = outcome.natures.map((n) => starterFor(game, n, gender)?.species ?? `a ${n} Pokémon`)
         return [
           ['The best you could get from these questions was a tie between ', ...list(species.map(pokemon)), '.'],
-          [
-            'Answer ',
-            highlight(gender === 'female' ? 'Girl' : 'Boy'),
-            " at the end: If you don't get ",
-            pokemon(target.species),
-            ', restart the game and try again!',
-          ],
+          ['Answer ', answer, " at the end: If you don't get ", pokemon(target.species), ', restart the game and try again!'],
         ]
       }
       case 'missed':

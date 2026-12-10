@@ -28,7 +28,7 @@ export interface Answer {
   text: string
   /** Points awarded to each trait when this answer is picked. */
   points: Points
-  /** A question the game asks straight after this answer. It's in the same category, so doesn't count towards the quiz's length. */
+  /** A question the game asks straight after this answer. It doesn't count towards the quiz's length. */
   followUp?: Question
 }
 
@@ -63,13 +63,10 @@ export interface Game {
   genderPoints?: Record<Gender, Points>
   /**
    * Explorers of Sky's opening question, "Did you play Explorers of Time or Explorers of Darkness?".
-   * It gives no points itself, but answering Yes adds `points` for the chosen gender after the gender
-   * question.
+   * It gives no points itself, but answering Yes adds these points for the chosen gender after the
+   * gender question.
    */
-  returningPlayer?: {
-    question: string
-    points: Record<Gender, Points>
-  }
+  returningPlayer?: Record<Gender, Points>
 }
 
 /** A question the user has been asked, and the answer they gave. */

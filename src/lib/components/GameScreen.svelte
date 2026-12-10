@@ -112,6 +112,7 @@
 
   /* Everything above the dialogue box. Its parts shrink and scroll if they don't fit. */
   .upper {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;
@@ -146,10 +147,6 @@
    * With a title or menu above, the portrait and choices sit over the bottom of the space instead of
    * taking it from them, so the title/menu stays centred and doesn't move when choices come and go.
    */
-  .upper {
-    position: relative;
-  }
-
   .overlay {
     position: absolute;
     left: 0;
@@ -169,9 +166,8 @@
   }
 
   /*
-   * The portrait's small frame fits a 40×40 portrait exactly. It's thinner than the menu frame (7×5), so it lines up by the inside edges instead of the outside:
-   * the portrait's left edge meets the dialogue box's inner left edge, and its bottom edge meets the
-   * choice box's inner bottom edge.
+   * The portrait's small frame is thinner than the menu frame (4 vs 7×5), so it lines up by the inside
+   * edges: its left with the dialogue box's inner left, and its bottom with the choice box's inner bottom.
    */
   .portrait {
     flex-shrink: 0;

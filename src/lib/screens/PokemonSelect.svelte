@@ -12,11 +12,14 @@
   import MenuOption from '../components/MenuOption.svelte'
   import Portrait from '../components/Portrait.svelte'
   import type { Gender, Starter } from '../data/types'
-  import { highlight, pokemon, type Dialogue } from '../dialogue'
+  import { genderAnswers, highlight, pokemon, type Dialogue } from '../dialogue'
   import { flow } from '../flow.svelte'
 
-  const genders: Gender[] = ['male', 'female']
-  const words: Record<Gender, string> = { male: 'male', female: 'female' }
+  /** The genders `starter` can be had as. */
+  function gendersOf(starter: Starter): Gender[] {
+    const genders: Gender[] = ['male', 'female']
+    return genders.filter((gender) => starter.natures[gender] !== undefined)
+  }
 
   /** The Pokémon clicked on, waiting for a gender. Coming back from the quiz, it's the one picked before. */
   let selected = $state<Starter | null>(flow.target)
@@ -24,15 +27,15 @@
   let hovered = $state<Starter | null>(null)
   const previewed = $derived(selected ?? hovered)
 
-  const available = $derived(selected ? genders.filter((g) => selected!.natures[g]) : [])
+  const available = $derived(selected ? gendersOf(selected) : [])
 
-  const dialogue: Dialogue = $derived(
-    !selected
-      ? ['Which Pokémon do you want to be?']
-      : available.length === 1
-        ? [["You can only play as a ", highlight(words[available[0]]), " ", pokemon(selected.species), "."]]
-        : ['Do you want to be a boy or a girl?'],
-  )
+  const dialogue: Dialogue = $derived.by(() => {
+    if (!selected) return ['Which Pokémon do you want to be?']
+    if (available.length === 1) {
+      return [['You can only play as a ', highlight(available[0]), ' ', pokemon(selected.species), '.']]
+    }
+    return ['Do you want to be a boy or a girl?']
+  })
 
   /** Back deselects first, then leaves the screen. */
   function back() {
@@ -53,7 +56,7 @@
                 <li onpointerenter={() => (hovered = starter)} onfocusin={() => (hovered = starter)}>
                   <MenuOption selected={starter.id === selected?.id} onclick={() => (selected = starter)}>
                     <span class="genders">
-                      {#each genders.filter((g) => starter.natures[g]) as gender, i (gender)}
+                      {#each gendersOf(starter) as gender, i (gender)}
                         {#if i > 0}/{/if}<GenderSymbol {gender} />
                       {/each}
                     </span>
@@ -72,14 +75,11 @@
               <Portrait src={previewed.portrait} alt="" />
             </div>
             <div class="natures pmd-small-frame">
-              {#each genders as gender (gender)}
-                {@const nature = previewed.natures[gender]}
-                {#if nature}
+              {#each gendersOf(previewed) as gender (gender)}
                 <p>
                   <GenderSymbol {gender} />
-                  {nature}
+                  {previewed.natures[gender]}
                 </p>
-                {/if}
               {/each}
             </div>
           {/if}
@@ -95,7 +95,7 @@
             {#each available as gender (gender)}
               <li>
                 <MenuOption onclick={() => flow.chooseTarget(starter, gender)}>
-                  {gender === 'male' ? 'Boy' : 'Girl'}
+                  {genderAnswers[gender]}
                 </MenuOption>
               </li>
             {/each}

@@ -8,19 +8,20 @@
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
   import { dim, highlight, pokemon, type Dialogue } from '../dialogue'
-  import type { Answer } from '../data/types'
+  import type { Points } from '../data/types'
   import { flow } from '../flow.svelte'
   import { reachability, recommendAnswer, recommendReturningPlayer } from '../solver'
 
   let search = $state('')
 
-  const remaining = $derived(
-    (flow.game?.questions ?? []).filter(
-      (q) =>
-        !flow.usedCategories.has(q.category) &&
-        q.text.toLowerCase().includes(search.trim().toLowerCase()),
-    ),
-  )
+  /** The questions the game could still ask that match the search. */
+  const remaining = $derived.by(() => {
+    if (!flow.game) return []
+    const query = search.trim().toLowerCase()
+    return flow.game.questions.filter(
+      (q) => !flow.usedCategories.has(q.category) && q.text.toLowerCase().includes(query),
+    )
+  })
 
   const recommended = $derived(
     flow.game && flow.targetNature && flow.current
@@ -37,42 +38,35 @@
 
   /** Sky's opening question: the answer to give, if it's being asked. */
   const returningPlayer = $derived(
-    flow.needsReturningPlayer && flow.game && flow.target && flow.gender
-      ? recommendReturningPlayer(flow.game, flow.target, flow.gender)
+    flow.needsReturningPlayer && flow.game && flow.targetNature && flow.gender
+      ? recommendReturningPlayer(flow.game, flow.targetNature, flow.gender)
       : null,
   )
 
-  function pointsLine(answer: Answer) {
-    return answer.followUp ? 'Points: none (leads to another question)' : `Points: ${formatPoints(answer.points)}`
-  }
-
   /** E.g. "Timid +2, Quirky +1". */
-  function formatPoints(points: Answer['points']) {
-    const parts = Object.entries(points).map(([nature, n]) => `${nature} ${n > 0 ? '+' : ''}${n}`)
+  function formatPoints(points: Points) {
+    const parts = Object.entries(points).map(([nature, n]) => `${nature} +${n}`)
     return parts.length > 0 ? parts.join(', ') : 'none'
   }
 
-  const dialogue: Dialogue = $derived(
-    returningPlayer !== null && flow.game?.returningPlayer && flow.gender
-      ? [
-          ['The game first asks if you played Explorers of Time or Darkness. Answer "', highlight(returningPlayer ? 'Yes' : 'No'), '".'],
-          [dim(`Yes adds ${formatPoints(flow.game.returningPlayer.points[flow.gender])} at the end.`)],
-        ]
-      : flow.current
-      ? [
-        ...(recommended !== null ? [['The best answer is "', highlight(flow.current.answers[recommended].text), '"']] : []),
-          ...(recommended !== null ? [[dim(pointsLine(flow.current.answers[recommended]))]] : []),
-        ]
-      : reach === 'impossible' && flow.target
-        ? [
-            [
-              'The questions so far make ',
-              pokemon(flow.target.species),
-              " impossible to get. Restart the game and try again!",
-            ],
-          ]
-        : ['What question did the quiz give you?'],
-  )
+  const dialogue: Dialogue = $derived.by(() => {
+    if (returningPlayer !== null && flow.game?.returningPlayer && flow.gender) {
+      const bonus = flow.game.returningPlayer[flow.gender]
+      return [
+        ['The game first asks if you played Explorers of Time or Darkness. Answer "', highlight(returningPlayer ? 'Yes' : 'No'), '".'],
+        [dim(`Yes adds ${formatPoints(bonus)} at the end.`)],
+      ]
+    }
+    if (flow.current && recommended !== null) {
+      const answer = flow.current.answers[recommended]
+      const points = answer.followUp ? 'none (leads to another question)' : formatPoints(answer.points)
+      return [['The best answer is "', highlight(answer.text), '"'], [dim(`Points: ${points}`)]]
+    }
+    if (reach === 'impossible' && flow.target) {
+      return [['The questions so far make ', pokemon(flow.target.species), ' impossible to get. Restart the game and try again!']]
+    }
+    return ['What question did the quiz give you?']
+  })
 </script>
 
 {#if flow.game && flow.target}
@@ -148,7 +142,6 @@
     {#snippet actions()}
       <IconButton icon="back" label={`Back: ${flow.backAction}`} onclick={() => flow.back()} />
     {/snippet}
-
   </GameScreen>
 {/if}
 
@@ -160,7 +153,6 @@
   .dim {
     color: var(--text-dim);
   }
-
 
   .search {
     display: block;

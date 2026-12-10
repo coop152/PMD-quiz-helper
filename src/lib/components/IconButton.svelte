@@ -6,11 +6,10 @@
     icon,
     label,
     onclick,
-    disabled = false,
-  }: { icon: IconName; label: string; onclick?: () => void; disabled?: boolean } = $props()
+  }: { icon: IconName; label: string; onclick?: () => void } = $props()
 </script>
 
-<button class="icon-button pmd-small-frame" aria-label={label} title={label} {disabled} {onclick}>
+<button class="icon-button pmd-small-frame" aria-label={label} title={label} {onclick}>
   <PixelIcon name={icon} shadow />
 </button>
 
@@ -30,10 +29,5 @@
   .icon-button:focus-visible {
     color: var(--text-highlight);
     outline: none;
-  }
-
-  .icon-button:disabled {
-    color: var(--text-dim);
-    cursor: default;
   }
 </style>

@@ -1,3 +1,5 @@
+import type { Gender } from './data/types'
+
 /** How a run of dialogue text is coloured. */
 export type Tone = 'highlight' | 'dim' | 'pokemon'
 
@@ -21,3 +23,6 @@ export function dim(text: string): Segment {
 export function pokemon(text: string): Segment {
   return { text, tone: 'pokemon' }
 }
+
+/** What to answer when the game asks if you're a boy or a girl. */
+export const genderAnswers: Record<Gender, string> = { male: 'Boy', female: 'Girl' }

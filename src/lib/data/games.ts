@@ -5,7 +5,12 @@ import { NATURES, type Game, type GameId, type Starter } from './types'
 
 /** Portraits keyed by lowercase species, from files named <dex number>-<species>.png. */
 function portraitsBySpecies(files: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(files).map(([path, url]) => [path.match(/\d+-(\w+)\.png$/)![1], url]))
+  const portraits: Record<string, string> = {}
+  for (const [path, url] of Object.entries(files)) {
+    const species = path.match(/\d+-(\w+)\.png$/)![1]
+    portraits[species] = url
+  }
+  return portraits
 }
 
 const rescueTeamPortraits = portraitsBySpecies(
@@ -20,10 +25,7 @@ const explorersPortraits = portraitsBySpecies(
 /** The natures Rescue Team scores; Explorers adds Bold, Quiet and Rash. */
 const rescueTeamNatures = NATURES.filter((n) => !['Bold', 'Quiet', 'Rash'].includes(n))
 
-// The starter tables are from Bulbapedia: the Rescue Team walkthrough (Chapter 0, "Gender differences")
-// and the "Personality quiz" article for Explorers.
-
-/** Explorers of Time and Darkness's starters; Sky changes some and adds more. */
+/** Explorers of Time and Darkness's starters, from Bulbapedia's "Personality quiz" article. */
 const explorersStarters: [string, Starter['natures']][] = [
   ['Bulbasaur', { male: 'Lonely', female: 'Docile' }],
   ['Charmander', { male: 'Docile', female: 'Brave' }],
@@ -43,8 +45,8 @@ const explorersStarters: [string, Starter['natures']][] = [
   ['Munchlax', { male: 'Relaxed', female: 'Jolly' }],
 ]
 
-/** Starters with their portraits from `portraits`, keyed by lowercase species. A missing gender is unavailable. */
-function starters(portraits: Record<string, string>, table: [species: string, natures: Starter['natures']][]): Starter[] {
+/** Starters with their portraits from `portraits`, which are keyed by lowercase species. */
+function starters(portraits: Record<string, string>, table: [string, Starter['natures']][]): Starter[] {
   return table.map(([species, natures]) => ({
     id: species.toLowerCase(),
     species,
@@ -59,7 +61,7 @@ export const games: Game[] = [
     name: 'Red/Blue Rescue Team',
     natures: rescueTeamNatures,
     questions: rescueTeamQuestions,
-    // From Bulbapedia's walkthrough, Chapter 0, "Gender differences".
+    // From Bulbapedia's Rescue Team walkthrough, Chapter 0, "Gender differences".
     starters: starters(rescueTeamPortraits, [
       ['Bulbasaur', { male: 'Docile', female: 'Calm' }],
       ['Charmander', { male: 'Hardy', female: 'Brave' }],
@@ -133,11 +135,8 @@ export const games: Game[] = [
     ]),
     // The natures of the starters Sky adds: Phanpy, Shinx and Riolu if male; Vulpix and Eevee if female.
     returningPlayer: {
-      question: 'Did you play Explorers of Time or Explorers of Darkness?',
-      points: {
-        male: { Relaxed: 4, Hasty: 4, Sassy: 4 },
-        female: { Relaxed: 4, Jolly: 4 },
-      },
+      male: { Relaxed: 4, Hasty: 4, Sassy: 4 },
+      female: { Relaxed: 4, Jolly: 4 },
     },
   },
 ]

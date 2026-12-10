@@ -6,14 +6,11 @@ import { genderQuestionPoints, natureTotals, type Totals } from './solver'
  * The steps the user goes through, in order:
  *
  *   start   → welcome; start the helper, or view the licenses
- *   game    → pick which PMD game they're playing
- *   pokemon → pick the Pokémon they want to end up as, then the gender
- *             they'll answer at the end, since the nature depends on it
- *   quiz    → in Explorers of Sky, first the opening question (see
- *             Game.returningPlayer); then for each question the game asks: find it in the list,
- *             get told which answer to pick, repeat
- *   result  → after the last question the game asks the player's gender:
- *             show what to answer and the expected outcome
+ *   game    → pick which game they're playing
+ *   pokemon → pick the Pokémon they want, and its gender (the nature depends on it)
+ *   quiz    → in Explorers of Sky, the opening question first; then for each question the game
+ *             asks, find it in the list and get told which answer to pick
+ *   result  → what to answer to the gender question, and the expected outcome
  *
  * plus `licenses`, reached from the start screen.
  */
@@ -53,14 +50,18 @@ class Flow {
   chooseTarget(starter: Starter, gender: Gender) {
     this.target = starter
     this.gender = gender
-    this.returningPlayer = null
-    this.history = []
-    this.current = null
+    this.resetQuiz()
     this.step = 'quiz'
   }
 
+  private resetQuiz() {
+    this.returningPlayer = null
+    this.history = []
+    this.current = null
+  }
+
   /** Whether the user still has to answer Sky's opening question. */
-  needsReturningPlayer: boolean = $derived(!!this.game?.returningPlayer && this.returningPlayer === null)
+  needsReturningPlayer: boolean = $derived(this.game?.returningPlayer !== undefined && this.returningPlayer === null)
 
   answerReturningPlayer(answer: boolean) {
     this.returningPlayer = answer
@@ -77,23 +78,29 @@ class Flow {
   questionsLeft: number = $derived(QUIZ_LENGTH - this.usedCategories.size)
 
   /** The nature the user is aiming for. */
-  targetNature: Nature | null = $derived((this.gender && this.target?.natures[this.gender]) || null)
+  targetNature: Nature | null = $derived.by(() => {
+    if (!this.target || !this.gender) return null
+    return this.target.natures[this.gender] ?? null
+  })
 
   /**
    * The points so far, plus what the gender question will add (which is already certain once a gender
    * is chosen): the totals the quiz would end on if no more questions were asked.
    */
-  totals: Totals = $derived(
-    natureTotals(
-      this.history,
-      ...(this.game && this.gender ? genderQuestionPoints(this.game, this.gender, this.returningPlayer) : []),
-    ),
-  )
+  totals: Totals = $derived.by(() => {
+    if (!this.game || !this.gender) return natureTotals(this.history)
+    return natureTotals(this.history, ...genderQuestionPoints(this.game, this.gender, this.returningPlayer))
+  })
 
   /** The follow-up the last answer led to, if any. */
   private get pendingFollowUp(): Question | undefined {
     const last = this.history.at(-1)
     return last?.question.answers[last.answerIndex].followUp
+  }
+
+  /** Whether the question on screen is the follow-up to the last answer. */
+  private get onFollowUp(): boolean {
+    return this.current !== null && this.current.id === this.pendingFollowUp?.id
   }
 
   submitAnswer(answerIndex: number) {
@@ -121,7 +128,8 @@ class Flow {
       case 'pokemon':
         return 'Change game'
       case 'quiz':
-        if (this.current) return this.current.id === this.pendingFollowUp?.id ? 'Undo last answer' : 'Wrong question'
+        if (this.onFollowUp) return 'Undo last answer'
+        if (this.current) return 'Wrong question'
         if (this.history.length > 0 || this.returningPlayer !== null) return 'Undo last answer'
         return 'Pick a different Pokémon'
       case 'result':
@@ -140,13 +148,18 @@ class Flow {
         this.step = 'game'
         break
       case 'quiz':
-        if (this.current && this.current.id === this.pendingFollowUp?.id) {
-          // On a follow-up: undo the answer that led to it, and ask that question again.
+        if (this.onFollowUp) {
+          // Undo the answer that led to the follow-up, and ask that question again.
           this.current = this.history.pop()!.question
-        } else if (this.current) this.current = null
-        else if (this.history.length > 0) this.undoAnswer()
-        else if (this.returningPlayer !== null) this.returningPlayer = null
-        else this.step = 'pokemon'
+        } else if (this.current) {
+          this.current = null
+        } else if (this.history.length > 0) {
+          this.undoAnswer()
+        } else if (this.returningPlayer !== null) {
+          this.returningPlayer = null
+        } else {
+          this.step = 'pokemon'
+        }
         break
       case 'result':
         this.undoAnswer()
@@ -160,9 +173,7 @@ class Flow {
     this.gameId = null
     this.target = null
     this.gender = null
-    this.returningPlayer = null
-    this.history = []
-    this.current = null
+    this.resetQuiz()
   }
 }
 
