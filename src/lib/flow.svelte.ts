@@ -169,7 +169,7 @@ class Flow {
   }
 
   restart() {
-    this.step = 'game'
+    this.step = 'start'
     this.gameId = null
     this.target = null
     this.gender = null

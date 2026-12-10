@@ -40,6 +40,8 @@
   } = $props()
 
   let typewriter: Typewriter
+  /** Clicks on these don't skip the dialogue. */
+  const CONTROLS = 'button, a, input, select, textarea, label, summary'
   /** Choices are hidden whenever the dialogue is printing. */
   let printing = $state(true)
   /**
@@ -51,6 +53,22 @@
     if (!printing) introduced = true
   })
 </script>
+
+<!--
+  Clicking anywhere prints the rest of the dialogue immediately, like pressing a button in the game, except
+  on controls (which do their own thing) or when finishing a drag-selection.
+  Rapid clicks would otherwise select a word, a paragraph or the portrait, so double/triple-click selection
+  is blocked. Drag-selecting still works.
+-->
+<svelte:window
+  onmousedown={(e) => {
+    if (e.detail > 1) e.preventDefault()
+  }}
+  onclick={(e) => {
+    if (e.target instanceof Element && e.target.closest(CONTROLS)) return
+    if (getSelection()?.isCollapsed !== false) typewriter.skip()
+  }}
+/>
 
 <div class="screen">
   <div class="upper">
@@ -88,9 +106,7 @@
         {@render actions()}
       </div>
     {/if}
-    <!-- Clicking the dialogue box prints the rest of it immediately, like pressing a button in the game. -->
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="dialogue" onclick={() => typewriter.skip()}>
+    <div class="dialogue">
       <MenuBox>
         <Typewriter bind:this={typewriter} text={dialogue} bind:printing />
       </MenuBox>
