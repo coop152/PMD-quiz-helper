@@ -4,7 +4,7 @@
   import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
-  import { genderAnswers, highlight, pokemon, type Dialogue, type Paragraph, type Segment } from '../dialogue'
+  import { genderAnswer, highlight, pokemon, type Dialogue, type Paragraph, type Segment } from '../dialogue'
   import { flow } from '../flow.svelte'
   import { outcomeFor, starterFor } from '../solver'
 
@@ -22,11 +22,12 @@
   const dialogue: Dialogue = $derived.by(() => {
     const { game, target, gender, targetNature } = flow
     if (!game || !target || !gender || !targetNature) return []
-    const answer = highlight(genderAnswers[gender])
+    const answer = highlight(genderAnswer(game.id, gender))
     const outcome = outcomeFor(game, flow.totals, targetNature)
     switch (outcome.kind) {
       case 'certain': {
-        const intro: Paragraph = ["When the game asks if you're a boy or a girl, answer ", answer, '.']
+        const question = game.id === 'rescue-team' ? "if you're a boy or a girl" : 'for your gender'
+        const intro: Paragraph = ['When the game asks ', question, ', answer ', answer, '.']
         return [intro, ['Your nature should be ', highlight(targetNature), ", and you'll be a ", pokemon(target.species), '!']]
       }
       case 'tie': {

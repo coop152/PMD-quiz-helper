@@ -1,4 +1,4 @@
-import type { Gender } from './data/types'
+import type { GameId, Gender } from './data/types'
 
 /** How a run of dialogue text is coloured. */
 export type Tone = 'highlight' | 'dim' | 'pokemon'
@@ -24,5 +24,11 @@ export function pokemon(text: string): Segment {
   return { text, tone: 'pokemon' }
 }
 
-/** What to answer when the game asks if you're a boy or a girl. */
-export const genderAnswers: Record<Gender, string> = { male: 'Boy', female: 'Girl' }
+/** How this site names each gender. */
+export const genderNames: Record<Gender, string> = { male: 'Male', female: 'Female' }
+
+/** What to answer to the game's gender question. Rescue Team words its options "Boy" and "Girl". */
+export function genderAnswer(game: GameId, gender: Gender): string {
+  if (game === 'rescue-team') return gender === 'male' ? 'Boy' : 'Girl'
+  return genderNames[gender]
+}

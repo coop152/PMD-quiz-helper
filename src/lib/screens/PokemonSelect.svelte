@@ -1,7 +1,7 @@
 <!--
   Step 2: which Pokémon does the user want to be, and as which gender?
   A list of names on the left. Hovering one previews its portrait and the nature it needs for each gender.
-  Clicking (or tapping) one selects it: the preview stays on it, and a boy/girl choice appears. That
+  Clicking (or tapping) one selects it: the preview stays on it, and a male/female choice appears. That
   way touch screens, which can't hover, still see the preview before committing.
 -->
 <script lang="ts">
@@ -12,7 +12,7 @@
   import MenuOption from '../components/MenuOption.svelte'
   import Portrait from '../components/Portrait.svelte'
   import type { Gender, Starter } from '../data/types'
-  import { genderAnswers, highlight, pokemon, type Dialogue } from '../dialogue'
+  import { genderNames, highlight, pokemon, type Dialogue } from '../dialogue'
   import { flow } from '../flow.svelte'
 
   /** The genders `starter` can be had as. */
@@ -34,7 +34,7 @@
     if (available.length === 1) {
       return [['You can only play as a ', highlight(available[0]), ' ', pokemon(selected.species), '.']]
     }
-    return ['Do you want to be a boy or a girl?']
+    return ['Do you want to be male or female?']
   })
 
   /** Back deselects first, then leaves the screen. */
@@ -95,7 +95,7 @@
             {#each available as gender (gender)}
               <li>
                 <MenuOption onclick={() => flow.chooseTarget(starter, gender)}>
-                  {genderAnswers[gender]}
+                  {genderNames[gender]}
                 </MenuOption>
               </li>
             {/each}
