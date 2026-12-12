@@ -1,4 +1,4 @@
-<!-- The licenses for the assets this tool uses, e.g. the font. -->
+<!-- Licenses screen for used assets (e.g. the font, PMD game assets). -->
 <script lang="ts">
   import GameScreen from '../components/GameScreen.svelte'
   import IconButton from '../components/IconButton.svelte'
@@ -6,7 +6,7 @@
   import { flow } from '../flow.svelte'
   import { licenses } from '../licenses'
 
-  /** Splits text into plain parts and URLs, so the URLs can be links. */
+  /** Splits text into plain parts and URLs, so the URLs can be made into clickable links. */
   function linkify(text: string) {
     return text.split(/(https?:\/\/\S+[^\s.,)])/).map((part, i) => ({ part, isUrl: i % 2 === 1 }))
   }
@@ -36,7 +36,7 @@
 </GameScreen>
 
 <style>
-  /* Legal text is long, so it's set in a plain, readable font rather than the pixel one. */
+  /* A plain font for the legal stuff. */
   .license {
     font-family: system-ui, sans-serif;
     font-size: calc(7 * var(--px));
@@ -44,7 +44,7 @@
     text-shadow: none;
     -webkit-font-smoothing: auto;
     -moz-osx-font-smoothing: auto;
-    /* Long URLs would otherwise make the box scroll sideways. */
+    /* Stops long URLs from making the box scroll horizontally. */
     overflow-wrap: anywhere;
     white-space: pre-line;
   }

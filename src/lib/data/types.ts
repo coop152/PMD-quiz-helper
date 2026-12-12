@@ -1,6 +1,9 @@
 export type GameId = 'rescue-team' | 'explorers-time' | 'explorers-darkness' | 'explorers-sky'
 
-/** Every personality trait the quizzes award points to. Each game uses some of them (Game.natures). */
+/** 
+ * The natures that the quizzes assign to you.
+ * Red/Blue Rescue Team doesn't use all of them (see Game.natures for the correct list).
+ */
 export const NATURES = [
   'Hardy',
   'Docile',
@@ -26,50 +29,61 @@ export type Gender = 'male' | 'female'
 
 export interface Answer {
   text: string
-  /** Points awarded to each trait when this answer is picked. */
+  /** How many points are awarded to each nature when this answer is picked. */
   points: Points
-  /** A question the game asks straight after this answer. It doesn't count towards the quiz's length. */
+  /**
+   * A follow-up question that is asked right after this answer. Doesn't count towards the quiz's length.
+   * Only used for one question in Red/Blue.
+   */
   followUp?: Question
 }
 
-/** Points for some traits. */
 export type Points = Partial<Record<Nature, number>>
 
 export interface Question {
   id: string
-  /** The game asks at most one question from each category. */
+  /**
+   * The nature category. The game only asks one question for each category,
+   * so this can be used to narrow the list down.
+   */
   category: string
   text: string
   answers: Answer[]
 }
 
-/** One Pokémon the quiz can give you, and the results that lead to it. */
+/** All the required info for one possible starter in a game. */
 export interface Starter {
   id: string
   species: string
   portrait: string
-  /** The nature that gives this Pokémon for each gender. A missing gender means it can't be had as that gender. */
+  /**
+   * For each gender, gives the nature required to get the Pokemon on the quiz.
+   * If a gender is missing, that starter cannot be that gender.
+   */
   natures: Partial<Record<Gender, Nature>>
 }
 
+/** All the required info for one game (e.g. Rescue Team, Explorers Time/Darkness or Sky). */
 export interface Game {
   id: GameId
   name: string
-  /** The traits this game's quiz scores: the result is whichever of these has the most points. */
+  /** The natures used in this game's quiz. */
   natures: readonly Nature[]
   questions: Question[]
   starters: Starter[]
-  /** Points the gender question adds for each answer, if any. */
+  /** How many points added for picking a certain gender, if any. */
   genderPoints?: Record<Gender, Points>
   /**
-   * Explorers of Sky's opening question, "Did you play Explorers of Time or Explorers of Darkness?".
-   * It gives no points itself, but answering Yes adds these points for the chosen gender after the
-   * gender question.
+   * In Explorers of Sky specifically, if you answer "Yes" to having played Time or Darkness
+   * at the start of the quiz, you get extra points depending on your chosen gender.
    */
   returningPlayer?: Record<Gender, Points>
 }
 
-/** A question the user has been asked, and the answer they gave. */
+/**
+ * A quiz question paired with the answer that the user gave.
+ * Used to adjust results if the user accidentally picked the wrong answer.
+ */
 export interface AnsweredQuestion {
   question: Question
   answerIndex: number

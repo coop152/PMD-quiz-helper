@@ -3,20 +3,18 @@ import type { AnsweredQuestion, Game, GameId, Gender, Nature, Question, Starter 
 import { genderQuestionPoints, natureTotals, type Totals } from './solver'
 
 /**
- * The steps the user goes through, in order:
+ * The steps that the app goes through.
  *
- *   start   → welcome; start the helper, or view the licenses
- *   game    → pick which game they're playing
- *   pokemon → pick the Pokémon they want, and its gender (the nature depends on it)
- *   quiz    → in Explorers of Sky, the opening question first; then for each question the game
- *             asks, find it in the list and get told which answer to pick
- *   result  → what to answer to the gender question, and the expected outcome
- *
- * plus `licenses`, reached from the start screen.
+ * start:     The initial start screen, `Start.svelte`
+ * licenses:  The licenses screen, `Licenses.svelte`
+ * game:      The game selection screen, `GameSelect.svelte`
+ * pokemon:   The Pokemon selection screen, `PokemonSelect.svelte`
+ * quiz:      The quiz screen, where the player gives questions and gets the optimal answers, `Quiz.svelte`
+ * result:    The final result screen (plus gender reminder message), `Result.svelte`
  */
 export type Step = 'start' | 'licenses' | 'game' | 'pokemon' | 'quiz' | 'result'
 
-/** How many questions the game asks before the gender question (not counting follow-ups, see Answer.followUp). */
+/** How many questions the game asks (not counting follow-ups). */
 export const QUIZ_LENGTH = 8
 
 class Flow {
@@ -28,7 +26,7 @@ class Flow {
   returningPlayer = $state<boolean | null>(null)
   /** Questions already answered in this run, oldest first. */
   history = $state<AnsweredQuestion[]>([])
-  /** The question currently on the user's screen, if they've found it. */
+  /** The question the user has chosen, if they've chosen one yet. */
   current = $state<Question | null>(null)
 
   game: Game | null = $derived(this.gameId ? getGame(this.gameId) : null)
@@ -60,7 +58,7 @@ class Flow {
     this.current = null
   }
 
-  /** Whether the user still has to answer Sky's opening question. */
+  /** True if the user needs to answer the Sky opening question before continuing. */
   needsReturningPlayer: boolean = $derived(this.game?.returningPlayer !== undefined && this.returningPlayer === null)
 
   answerReturningPlayer(answer: boolean) {
@@ -71,10 +69,10 @@ class Flow {
     this.current = question
   }
 
-  /** Categories already asked about; the game asks one question from each. */
+  /** The categories that have had a question taken from them; the game only asks one question from each. */
   usedCategories: Set<string> = $derived(new Set(this.history.map((h) => h.question.category)))
 
-  /** How many more questions the game will ask (not counting follow-ups). */
+  /** How many questions are left (not counting follow-ups). */
   questionsLeft: number = $derived(QUIZ_LENGTH - this.usedCategories.size)
 
   /** The nature the user is aiming for. */
@@ -84,21 +82,21 @@ class Flow {
   })
 
   /**
-   * The points so far, plus what the gender question will add (which is already certain once a gender
-   * is chosen): the totals the quiz would end on if no more questions were asked.
+   * The points accrued so far, plus the points from the user's chosen gender
+   * (which is technically not added until the end, but is certain from the start).
    */
   totals: Totals = $derived.by(() => {
     if (!this.game || !this.gender) return natureTotals(this.history)
     return natureTotals(this.history, ...genderQuestionPoints(this.game, this.gender, this.returningPlayer))
   })
 
-  /** The follow-up the last answer led to, if any. */
+  /** The follow-up question to the last question, if there is one. */
   private get pendingFollowUp(): Question | undefined {
     const last = this.history.at(-1)
     return last?.question.answers[last.answerIndex].followUp
   }
 
-  /** Whether the question on screen is the follow-up to the last answer. */
+  /** True if the current question is a follow-up question. */
   private get onFollowUp(): boolean {
     return this.current !== null && this.current.id === this.pendingFollowUp?.id
   }
@@ -106,18 +104,18 @@ class Flow {
   submitAnswer(answerIndex: number) {
     if (!this.current) return
     this.history.push({ question: this.current, answerIndex })
-    // A follow-up is asked straight away, as part of the same question.
+    // A follow-up is asked immediately, as part of the same question.
     this.current = this.pendingFollowUp ?? null
     if (!this.current && this.usedCategories.size >= QUIZ_LENGTH) this.step = 'result'
   }
 
-  /** Undo the last answer. If it was to a follow-up, it's asked again, since it can't be skipped. */
+  /** Undo the last answer. If it was for a follow-up question, it's asked again. */
   private undoAnswer() {
     const undone = this.history.pop()
     if (undone && undone.question.id === this.pendingFollowUp?.id) this.current = undone.question
   }
 
-  /** What the back button does on the current screen, or null if there's no back button. */
+  /** What the back button does on the current screen, or null if there's should be no back button. */
   backAction: string | null = $derived.by(() => {
     switch (this.step) {
       case 'start':
@@ -137,7 +135,7 @@ class Flow {
     }
   })
 
-  /** The one back button: steps back through whatever the user did last. */
+  /** Function for the back button. Undoes whatever the user did last (which is different depending on the current step). */
   back() {
     switch (this.step) {
       case 'licenses':
@@ -149,7 +147,7 @@ class Flow {
         break
       case 'quiz':
         if (this.onFollowUp) {
-          // Undo the answer that led to the follow-up, and ask that question again.
+          // Undo the answer that led to this follow-up, and ask that question again.
           this.current = this.history.pop()!.question
         } else if (this.current) {
           this.current = null

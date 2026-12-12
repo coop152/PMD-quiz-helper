@@ -1,4 +1,4 @@
-/* Licensed under the SIL OFL 1.1: see the licenses screen and src/assets/fonts/extended-font/. */
+/* Recreation of the PMD font. Licensed under the SIL OFL 1.1 (see the licenses screen and `src/assets/fonts/extended-font/`). */
 @font-face {
   font-family: 'PKMN Mystery Dungeon (Extended)';
   src: url('./assets/fonts/extended-font/pkmn-mystery-dungeon-extended.otf.woff2') format('woff2');
@@ -6,13 +6,13 @@
 }
 
 :root {
-  /* One game pixel, in CSS px. Overwritten at runtime by src/lib/scale.ts. */
+  /* The size of one "game pixel". Gets overwritten by `src/lib/scale.ts`. */
   --px: 2px;
 
   --text: #f8f8f8;
   --text-dim: #b8c0d8;
   --text-highlight: #f8f800;
-  /* Pokémon names, as in the games. */
+  /* Colour for Pokemon names, same as in the games. */
   --text-pokemon: #00f800;
   --box-fill: #333333;
   --box-fill-opaque: #e8e8e8;
@@ -24,27 +24,26 @@
   --menu-box-padding-y: calc(2 * var(--px));
   --menu-box-padding-x: calc(6 * var(--px));
 
-  /* The font is drawn on a 9px em, so this keeps glyphs on whole pixels. */
+  /* The font is designed at 9px, so this keeps the text on the pixel grid. */
   font-family: 'PKMN Mystery Dungeon (Extended)', monospace;
   font-size: calc(9 * var(--px));
   /*
-   * The font's line box is 12px (10 above the baseline, 2 below), so the line
-   * height must be 12 + an even number to keep text on whole pixels. Capitals
-   * are 8px and descenders 1px, so 14 leaves 5px between one line's
-   * descenders and the next line's capitals.
+   * Because of how the font is set up, the line height has to be 12 plus an even number,
+   * otherwise the text ends up off the pixel grid. 14 gives a nice gap between lines.
    */
   --line-height: calc(14 * var(--px));
   line-height: var(--line-height);
   color: var(--text);
   background: var(--page-bg);
   /*
-   * The game's text has two hard 1px shadows: one to the right, and one down
-   * and to the right. Together they leave no gaps between text and shadow.
+   * The same drop shadow as the game's text. Uses two shadows (right, and down-right)
+   * so there aren't any gaps between the text and its shadow.
    */
   text-shadow:
     var(--px) 0 0 #000,
     var(--px) var(--px) 0 #000;
 
+  /* Turn off font smoothing, so the pixel font stays sharp. */
   -webkit-font-smoothing: none;
   -moz-osx-font-smoothing: grayscale;
   font-smooth: never;
@@ -66,7 +65,7 @@ img {
   image-rendering: pixelated;
 }
 
-/* Form controls don't inherit these by default (buttons set text-shadow: none). */
+/* Make form controls use the text styling */
 button,
 input {
   font: inherit;
@@ -86,10 +85,7 @@ ol {
 }
 
 /*
- * The game's menu/dialogue frame, as a 9-slice border image.
- * pmdtextbox.png is at the game's pixel size. Its corners are 8×6 px, so the edge
- * slices between them are uniform and tile seamlessly with `repeat`. The frame
- * itself is only 7×5 game px thick: that's the border, and the fill starts there.
+ * The generic menu/dialogue box frame, using a 9-slice border image.
  */
 .pmd-frame {
   border-style: solid;
@@ -103,10 +99,7 @@ ol {
   background-clip: padding-box;
 }
 
-/*
- * The thinner frame for portraits and small buttons, also as a 9-slice border image.
- * pmdsmallframe.png is 48×48 with 4×4 corners and a 4 px border all round.
- */
+/* The thinner frame used for portraits and small buttons, also a 9-slice border image. */
 .pmd-small-frame {
   border-style: solid;
   border-width: calc(4 * var(--px));

@@ -1,4 +1,4 @@
-<!-- Which game is the user playing? -->
+<!-- Step 1 of the tool, where the user selects the game they're playing. -->
 <script lang="ts">
   import GameScreen from '../components/GameScreen.svelte'
   import IconButton from '../components/IconButton.svelte'

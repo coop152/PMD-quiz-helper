@@ -1,9 +1,11 @@
 import type { Question } from '../types'
 
 /**
- * Explorers of Time and Darkness's personality quiz, from Bulbapedia's "Personality quiz" article.
+ * Explorers of Time/Darkness' personality quiz.
  *
- * The game asks 8 questions, from 8 different categories, then the gender question.
+ * The quiz asks 8 questions, one from each of 8 categories, then asks your gender.
+ * 
+ * Data taken from Bulbapedia's "Personality quiz" page (https://bulbapedia.bulbagarden.net/wiki/Personality_quiz).
  */
 export const explorersTimeDarknessQuestions: Question[] = [
   // Hardy

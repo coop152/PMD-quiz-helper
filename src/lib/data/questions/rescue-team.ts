@@ -1,10 +1,13 @@
 import type { Question } from '../types'
 
 /**
- * Red/Blue Rescue Team's personality quiz, from Bulbapedia's "Personality quiz" article.
+ * Red/Blue Rescue Team's personality quiz.
  *
- * The game asks 8 questions, from 8 different categories, then the gender question. Answering
- * "Fight." to the alien invasion question leads to a follow-up that doesn't count towards the 8.
+ * The quiz asks 8 questions, one from each of 8 categories, then asks your gender. 
+ * Annoyingly, this game features one sole follow-up question (the alien invasion one),
+ * so some special handling is necessary for that.
+ * 
+ * Data taken from Bulbapedia's "Personality quiz" page (https://bulbapedia.bulbagarden.net/wiki/Personality_quiz).
  */
 export const rescueTeamQuestions: Question[] = [
   // Hardy

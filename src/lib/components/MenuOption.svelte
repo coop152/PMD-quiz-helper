@@ -1,4 +1,4 @@
-<!-- A selectable menu row with the game's ▶ cursor on hover/focus. -->
+<!-- A selectable row in a menu, with an arrow cursor on hover. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import cursor from '../../assets/icons/pmdsky-cursor.png'
@@ -12,10 +12,14 @@
   }: {
     onclick?: () => void
     highlighted?: boolean
-    /** Chosen, but not confirmed yet: keeps the cursor on it even when it isn't hovered. */
+    /**
+     * If true, the cursor will show on this option even when not hovered;
+     * useful for menus that persist after selecting an option.
+     */
     selected?: boolean
-    /** Greyed out like a disabled option, but still clickable. */
+    /** Greyed out, for unrecommended options. Still selectable. */
     dimmed?: boolean
+    /** Contents of the row, usually just a label and perhaps an icon. */
     children: Snippet
   } = $props()
 </script>
@@ -37,7 +41,7 @@
     cursor: pointer;
   }
 
-  /* The ▶ cursor, centred on the text's capitals. */
+  /* The arrow cursor. Offset to align with text. */
   .cursor {
     position: absolute;
     left: 0;
@@ -51,7 +55,7 @@
   .option:hover .cursor,
   .option:focus-visible .cursor,
   .selected .cursor {
-    /* Not 'visible', which would show through a hidden menu (e.g. while the dialogue prints). */
+    /* Not 'visible', which would show even when the MenuOption is hidden (e.g. while dialogue prints.) */
     visibility: inherit;
   }
 

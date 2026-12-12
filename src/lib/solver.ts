@@ -10,9 +10,10 @@ import {
   type Starter,
 } from './data/types'
 
-/** Every nature's points, e.g. from natureTotals. */
+/** The points for every nature (unlike `Points`, which is partial and can leave some out). */
 export type Totals = Record<Nature, number>
 
+/** Adds `points` onto `totals`, returning a new copy. */
 function addPoints(totals: Totals, points: Points): Totals {
   const sum = { ...totals }
   for (const [nature, n] of Object.entries(points) as [Nature, number][]) {
@@ -22,8 +23,8 @@ function addPoints(totals: Totals, points: Points): Totals {
 }
 
 /**
- * The running total of points for every nature after the answers in `history`, plus any `extra`
- * points (e.g. from genderQuestionPoints).
+ * Adds up the points for every nature from the answers in `history`,
+ * plus any `extra` points (e.g. from `genderQuestionPoints`).
  */
 export function natureTotals(history: AnsweredQuestion[], ...extra: Points[]): Totals {
   let totals = Object.fromEntries(NATURES.map((nature) => [nature, 0])) as Totals
@@ -37,8 +38,9 @@ export function natureTotals(history: AnsweredQuestion[], ...extra: Points[]): T
 }
 
 /**
- * The points the gender question adds: the game's own (Time and Darkness), plus Sky's bonus if the
- * player said they'd played Time or Darkness.
+ * The points that get added for picking a gender at the end of the quiz.
+ * Time and Darkness always give some, and Sky gives bonus points if the player
+ * said they played Time or Darkness (see `Game.returningPlayer`).
  */
 export function genderQuestionPoints(game: Game, gender: Gender, returningPlayer: boolean | null): Points[] {
   const points: Points[] = []
@@ -48,8 +50,9 @@ export function genderQuestionPoints(game: Game, gender: Gender, returningPlayer
 }
 
 /**
- * How good `totals` are for `target`: its margin over every rival (its points minus theirs), smallest
- * first. Positive means ahead of that rival, 0 tied, negative behind.
+ * Scores how good a set of point totals (`totals`) is for getting `target`.
+ * Gives a list of how many points the target is ahead of each other nature (negative if it's behind),
+ * sorted so the closest rival comes first.
  */
 export function marginKey(game: Game, totals: Totals, target: Nature): number[] {
   return game.natures
@@ -58,7 +61,7 @@ export function marginKey(game: Game, totals: Totals, target: Nature): number[] 
     .sort((a, b) => a - b)
 }
 
-/** Compares two marginKeys: positive if `a` is better, i.e. its closest rivals are further behind. */
+/** Compares two `marginKey`s. Returns a positive number if `a` is better (meaning its closest rivals are further behind). */
 function compareKeys(a: number[], b: number[]): number {
   for (let i = 0; i < Math.min(a.length, b.length); i++) {
     if (a[i] !== b[i]) return a[i] - b[i]
@@ -67,8 +70,9 @@ function compareKeys(a: number[], b: number[]): number {
 }
 
 /**
- * The marginKey that answering `answer` leads to. An answer with a follow-up is worth the best of the
- * follow-up's answers, since the user will be told to pick that one too.
+ * Given an `answer`, returns the `marginKey` you'd end up with after picking it.
+ * If the answer leads to a follow-up question, it's scored using the best answer to the follow-up,
+ * since the user will be told to pick that one too.
  */
 export function answerKey(game: Game, totals: Totals, target: Nature, answer: Answer): number[] {
   const after = addPoints(totals, answer.points)
@@ -77,12 +81,13 @@ export function answerKey(game: Game, totals: Totals, target: Nature, answer: An
 }
 
 /**
- * Picks the answer to `question` that leaves `target` best placed, as if the quiz ended straight after it:
- * the one whose closest rival is furthest behind, then the next closest, and so on. Exact ties go to the
- * answer listed first.
+ * Picks the best answer to `question` for getting `target`.
+ * The best answer is the one that puts the target furthest ahead of its closest rival
+ * (then the next closest, and so on), as if the quiz ended right after this question.
+ * If two answers are exactly as good, the one listed first wins.
  *
- * `totals` are the points so far plus the gender question's (see genderQuestionPoints), which are certain.
- * The questions still to come are random, so they're not considered.
+ * `totals` should include the gender points (see `genderQuestionPoints`), since those are certain from the start.
+ * The questions still to come are random, so they aren't considered.
  */
 export function recommendAnswer(
   game: Game,
@@ -99,15 +104,15 @@ export function recommendAnswer(
 }
 
 /**
- * Sky's opening question: whether to say you played Time or Darkness. Yes adds points to a few natures,
- * so it only helps if the target is one of them; otherwise it only helps the target's rivals.
+ * The best answer to Sky's opening question (if you played Time or Darkness). True means "Yes".
+ * Answering "Yes" gives bonus points to a few natures, so it's only worth it if the target is one of them.
  */
 export function recommendReturningPlayer(game: Game, target: Nature, gender: Gender): boolean {
   const bonus = game.returningPlayer?.[gender][target] ?? 0
   return bonus > 0
 }
 
-/** The most points `question` can give `target`, following follow-ups. */
+/** The most points `question` can give `target`, including points from any follow-up question. */
 function maxGain(question: Question, target: Nature): number {
   let best = 0
   for (const answer of question.answers) {
@@ -119,8 +124,8 @@ function maxGain(question: Question, target: Nature): number {
 }
 
 /**
- * The most points `target` could still gain in the `remaining` questions, from the categories not used yet:
- * the best question in each, from the best categories.
+ * The most points `target` could gain from the remaining questions, if the user gets lucky.
+ * Finds the best question in each unused category, then adds up the best categories.
  */
 export function bestPossibleGain(game: Game, usedCategories: Set<string>, remaining: number, target: Nature): number {
   const byCategory = new Map<string, number>()
@@ -136,9 +141,10 @@ export function bestPossibleGain(game: Game, usedCategories: Set<string>, remain
 }
 
 /**
- * Whether `target` can still win, given the totals so far (with the gender question's points) and the
- * questions still to come. Rivals' points never go down, so if even the best case can't catch the leader,
- * the target is out of reach.
+ * Checks if `target` can still be achieved with the questions that are left.
+ * Assumes the best case for the target (see `bestPossibleGain`). Other natures' points never go down,
+ * so if the target can't catch up to the leader even then, it's impossible.
+ * Returns 'tie' if the best the target can do is draw level with the leader.
  */
 export function reachability(
   game: Game,
@@ -155,23 +161,24 @@ export function reachability(
 }
 
 /**
- * The natures the quiz could give for these totals: those of the game's natures with the most points.
- * The game picks one of them at random when there's a tie.
+ * The nature (or natures, if there's a tie) with the most points.
+ * If there's a tie at the end of the quiz, the game picks one of them at random.
  */
 export function topNatures(game: Game, totals: Totals): Nature[] {
   const best = Math.max(...game.natures.map((nature) => totals[nature]))
   return game.natures.filter((nature) => totals[nature] === best)
 }
 
-/** How the quiz will turn out for the user's target nature, given the final totals. */
+/** How the quiz turns out for the user's target nature. */
 export type Outcome =
-  /** The target nature has the most points outright. */
+  /** The target nature has the most points outright. The user gets the desired Pokemon. */
   | { kind: 'certain' }
-  /** The target nature is tied for the most points; the game picks one of `natures` at random. */
+  /** The target nature is tied for the most points, so the game picks one of the natures from `natures` at random. */
   | { kind: 'tie'; natures: Nature[] }
-  /** Another nature has more points. */
+  /** Another nature has more points. The user has to try again.*/
   | { kind: 'missed' }
 
+/** Given the final totals, returns how the quiz turns out for `target`. */
 export function outcomeFor(game: Game, totals: Totals, target: Nature): Outcome {
   const natures = topNatures(game, totals)
   if (!natures.includes(target)) return { kind: 'missed' }
@@ -179,7 +186,7 @@ export function outcomeFor(game: Game, totals: Totals, target: Nature): Outcome 
   return { kind: 'tie', natures }
 }
 
-/** The starter that `nature` gives as `gender`, if any. */
+/** The starter you get with the given `nature` and `gender`, if there is one. */
 export function starterFor(game: Game, nature: Nature, gender: Gender): Starter | undefined {
   return game.starters.find((starter) => starter.natures[gender] === nature)
 }

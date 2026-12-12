@@ -1,7 +1,8 @@
 <!--
-  The wavy background from the personality test. Two layers of a vertical
-  wave strip scroll at different speeds; the two mirrored copies meet in the
-  middle of the screen, and each layer's edge colour fills the space outside.
+  The wavy background from the personality test. The wave graphics are aligned
+  to the middle of the screen and mirrored, with a bit of an offset, then
+  the outside is filled with solid colour to fill the whole screen.
+  The layers scroll in opposite directions, and it has a colour shift effect.
 -->
 <script lang="ts">
   import under from '../../assets/ui/dream_layer_under.png'
@@ -33,7 +34,7 @@
     top: 0;
     bottom: 0;
     width: 50%;
-    /* Slowly cycle both layers through the whole colour wheel. */
+    /* Cycles through every colour. */
     animation: hue 20s linear infinite;
   }
 
@@ -44,7 +45,7 @@
   .right {
     right: 0;
     transform: scaleX(-1);
-    /* Shift this side's waves so the two halves don't mirror exactly. */
+    /* Shift this side's waves to make the zigzag pattern. */
     --offset: calc(24 * var(--px));
   }
 
@@ -57,11 +58,11 @@
     background-repeat: repeat-y;
     background-size: calc(147 * var(--px)) calc(192 * var(--px));
     image-rendering: pixelated;
-    /* Step one game pixel at a time so the art stays on the pixel grid. */
+    /* Custom scroll animation (look down below), sticks to the pixel grid. */
     animation: scroll steps(192) infinite;
   }
 
-  /* Solid fill from the strip's outer edge out to the side of the screen. */
+  /* Fill the gap between the edge of the image and the edge of the screen. */
   .layer::before {
     content: '';
     position: absolute;

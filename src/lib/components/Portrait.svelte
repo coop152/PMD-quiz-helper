@@ -1,4 +1,4 @@
-<!-- A 40×40 Pokémon portrait, integer-scaled. -->
+<!-- A 40×40 pokemon portrait. -->
 <script lang="ts">
   let { src, alt }: { src: string; alt: string } = $props()
 </script>

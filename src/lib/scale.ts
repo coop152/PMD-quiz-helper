@@ -1,16 +1,16 @@
 /**
- * Integer scaling.
+ * Integer scaling for the whole UI.
  *
- * Every size in the UI is expressed in "game pixels" as `calc(N * var(--px))`.
- * `--px` is chosen so that one game pixel is always a whole number of *device*
- * pixels, which keeps the pixel art and the pixel font sharp.
+ * Every size in the UI is expressed in "game pixels", like so: `calc(N * var(--px))`.
+ * `--px` is calculated such that one "game pixel" is a whole number of physical display pixels,
+ * regardless of page scale, keeping the pixellated assets sharp.
  */
 
 /**
- * The UI is scaled so at least this many game pixels fit. The width is one DS
- * screen (256) plus room on both sides for the buttons that hang off the
- * dialogue box's left edge (26 + 2 gap each side, keeping things centred).
- * The height is taller than one screen so menus and dialogue both fit.
+ * The UI is scaled so at least this many "game pixels" fit.
+ * The width is based on the width of the DS screen (256) plus some extra room on the sides
+ * for buttons that hang off the sides of the dialogue box.
+ * (The height is taller than an DS to fit menus better.)
  */
 const BASE_WIDTH = 256 + 2 * 28
 const BASE_HEIGHT = 256
@@ -26,6 +26,6 @@ function update() {
 
 export function startIntegerScaling() {
   update()
-  // `resize` also fires on browser zoom, which changes devicePixelRatio.
+  // `resize` also fires when browser zoom changes
   window.addEventListener('resize', update)
 }

@@ -1,9 +1,4 @@
-<!--
-  Step 2: which Pokémon does the user want to be, and as which gender?
-  A list of names on the left. Hovering one previews its portrait and the nature it needs for each gender.
-  Clicking (or tapping) one selects it: the preview stays on it, and a male/female choice appears. That
-  way touch screens, which can't hover, still see the preview before committing.
--->
+<!-- Step 2 of the tool, where the user picks their desired Pokemon and gender. -->
 <script lang="ts">
   import GameScreen from '../components/GameScreen.svelte'
   import GenderSymbol from '../components/GenderSymbol.svelte'
@@ -15,15 +10,15 @@
   import { genderNames, highlight, pokemon, type Dialogue } from '../dialogue'
   import { flow } from '../flow.svelte'
 
-  /** The genders `starter` can be had as. */
+  /** Given a `starter`, returns which genders it can be. */
   function gendersOf(starter: Starter): Gender[] {
     const genders: Gender[] = ['male', 'female']
     return genders.filter((gender) => starter.natures[gender] !== undefined)
   }
 
-  /** The Pokémon clicked on, waiting for a gender. Coming back from the quiz, it's the one picked before. */
+  /** The selected Pokemon. When set, the user is asked to pick a gender. */
   let selected = $state<Starter | null>(flow.target)
-  /** The Pokémon under the pointer or keyboard focus, if any. Only previewed until one is selected. */
+  /** The Pokemon being hovered (or focused with keyboard). Only shown if a Pokemon isn't selected. */
   let hovered = $state<Starter | null>(null)
   const previewed = $derived(selected ?? hovered)
 
@@ -37,7 +32,7 @@
     return ['Do you want to be male or female?']
   })
 
-  /** Back deselects first, then leaves the screen. */
+  /** Back button deselects the Pokemon first, then actually goes back a screen after that. */
   function back() {
     if (selected) selected = null
     else flow.back()
@@ -68,8 +63,8 @@
           </MenuBox>
         </div>
 
-        <!-- Kept in the layout when empty, so the list doesn't move. -->
-        <div class="preview" class:empty={!previewed}>
+        <!-- Hidden instead of removed when there isn't a Pokemon to show, so that the menu beside it doesn't move -->
+        <div class="preview" class:hidden={!previewed}>
           {#if previewed}
             <div class="portrait pmd-small-frame">
               <Portrait src={previewed.portrait} alt="" />
@@ -121,7 +116,7 @@
     gap: calc(4 * var(--px));
   }
 
-  /* Half the dialogue box's width, lined up with its left edge. */
+  /* The starter list takes left half of the "screen". */
   .names {
     flex: 0 0 50%;
   }
@@ -130,7 +125,7 @@
     list-style: none;
   }
 
-  /* At most 8 rows (a menu row is a line plus 1px above and below); the rest scroll. */
+  /* The starter list is 8 lines of text tall, with a scrollbar. */
   .starters {
     max-height: calc(8 * (var(--line-height) + 2 * var(--px)));
     overflow-y: auto;
@@ -138,7 +133,7 @@
     scrollbar-color: var(--text-dim) transparent;
   }
 
-  /* A fixed-width column, wide enough for ♂/♀, so the names line up. */
+  /* A fixed-width column to the left of the Pokemon names, which shows the allowed genders. */
   .genders {
     display: inline-flex;
     align-items: baseline;
@@ -156,20 +151,19 @@
     gap: calc(4 * var(--px));
   }
 
-  .empty {
+  .hidden {
     visibility: hidden;
   }
 
   /*
-   * The portrait's small frame is thinner than the list's menu frame (4 vs 5 at the top), so it lines up
-   * by the inside edges: its top with the list's inner top.
+   * Messing with margins to align the portrait with the Pokemon list based on inside edges.
    */
   .portrait {
     align-self: flex-start;
     margin-top: calc((5 - 4) * var(--px));
   }
 
-  /* The same small frame as the portrait, with a menu box's text padding. */
+  /* Uses the same small frame as the portrait, but with text padding. */
   .natures {
     align-self: flex-start;
     padding: var(--menu-box-padding-y) var(--menu-box-padding-x);

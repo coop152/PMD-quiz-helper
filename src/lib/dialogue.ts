@@ -1,12 +1,12 @@
 import type { GameId, Gender } from './data/types'
 
-/** How a run of dialogue text is coloured. */
+/** How a chunk of dialogue text is coloured. */
 export type Tone = 'highlight' | 'dim' | 'pokemon'
 
-/** A run of dialogue text, optionally coloured: highlighted (yellow), dimmed (grey) or a Pokémon's name (green). */
+/** A chunk of dialogue text, with some formatting options: highlighted (yellow), dimmed (grey) or a Pokemon name (green). */
 export type Segment = string | { text: string; tone?: Tone }
 
-/** A paragraph of dialogue: plain text, or a list of segments. */
+/** A paragraph of dialogue. Either plain text or a list of segments. */
 export type Paragraph = string | Segment[]
 
 /** The text shown in the bottom dialogue box. */
@@ -24,10 +24,10 @@ export function pokemon(text: string): Segment {
   return { text, tone: 'pokemon' }
 }
 
-/** How this site names each gender. */
+/** The name for each gender on the website. */
 export const genderNames: Record<Gender, string> = { male: 'Male', female: 'Female' }
 
-/** What to answer to the game's gender question. Rescue Team words its options "Boy" and "Girl". */
+/** How each game refers to the genders. Rescue Team uses "Boy" and "Girl", Explorers uses "Male" and "Female". */
 export function genderAnswer(game: GameId, gender: Gender): string {
   if (game === 'rescue-team') return gender === 'male' ? 'Boy' : 'Girl'
   return genderNames[gender]

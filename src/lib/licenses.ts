@@ -4,13 +4,14 @@ import fontReadme from '../assets/fonts/extended-font/readme.txt?raw'
 export interface License {
   /** What the license covers. */
   name: string
-  /** The license text, as paragraphs. Line breaks within a paragraph are kept. */
+  /** The license text, split into paragraphs. (Paragraphs can contain line breaks.) */
   paragraphs: string[]
 }
 
 /**
- * Turns a hard-wrapped plain-text file into paragraphs: blank lines separate
- * paragraphs, all-caps lines are headings, and lines of dashes are dropped.
+ * Splits a hard-wrapped text file into paragraphs.
+ * Paragraphs breaks are decided by blank lines, and all-caps lines are headings.
+ * Lines of dashes are removed.
  */
 function reflow(text: string): string[] {
   text = stripBom(text)
@@ -37,7 +38,10 @@ function reflow(text: string): string[] {
   return paragraphs
 }
 
-/** Splits a plain-text file into paragraphs at blank lines, keeping its line breaks. */
+/** 
+ * Splits a hard-wrapped text file into paragraphs.
+ * Doesn't handle headings or separator lines like reflow() does.
+ */
 function keepLines(text: string): string[] {
   return stripBom(text)
     .split(/\r?\n\s*\r?\n/)
@@ -49,8 +53,6 @@ function stripBom(text: string) {
   return text.replace(/^\uFEFF/, '')
 }
 
-// The font's readme asks that it be distributed with all the files from its
-// archive, so both the license and the readme are shown.
 export const licenses: License[] = [
   {
     name: 'Pokémon Mystery Dungeon assets',

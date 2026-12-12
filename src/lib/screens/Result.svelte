@@ -1,4 +1,4 @@
-<!-- Step 4: the gender question the game asks last, and what the user should end up with. -->
+<!-- Step 4 of the tool, where the user is reminded of the right gender to choose and told the outcome of the quiz. -->
 <script lang="ts">
   import GameScreen from '../components/GameScreen.svelte'
   import IconButton from '../components/IconButton.svelte'

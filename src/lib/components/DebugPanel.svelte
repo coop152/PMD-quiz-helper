@@ -1,6 +1,6 @@
 <!--
-  A developer panel showing the quiz's running nature totals and the Pokémon they'd give.
-  Open it from the browser console with open_debug(); close it with its button or close_debug().
+  A debug panel that shows the current nature values and the current pokemon you'll get.
+  Open it from the browser console with open_debug().
 -->
 <script lang="ts" module>
   let open = $state(false)
@@ -8,15 +8,11 @@
   declare global {
     interface Window {
       open_debug: () => void
-      close_debug: () => void
     }
   }
 
   window.open_debug = () => {
     open = true
-  }
-  window.close_debug = () => {
-    open = false
   }
 </script>
 
@@ -36,7 +32,7 @@
       : null,
   )
   const scored: readonly Nature[] = $derived(flow.game?.natures ?? NATURES)
-  /** The natures with the most points: the quiz's result if it ended now. */
+  // The nature (or natures, if there's a tie) that is currently leading. 
   const leaders = $derived(flow.game ? topNatures(flow.game, flow.totals) : [])
   const genders: Gender[] = $derived(flow.gender ? [flow.gender] : ['male', 'female'])
 

@@ -1,14 +1,9 @@
 <!--
-  The layout every screen uses, like the game's:
-
-    ┌──────────────────────────────┐
-    │                              │
-    │ title / menu (centred, opt.) │
-    │                              │
-    │ [portrait]     [choices]     │  ← sit on top of the dialogue box
-    │ [dialogue                  ] │  ← pinned to the bottom of the screen;
-    │                              │    [actions] hang off its left edge
-    └──────────────────────────────┘
+  Layout used for every screen, simulating the game's menu.
+  Dialogue box on the bottom, portrait on top of that to the left,
+  and selectable choices to the top-right of the dialogue box.
+  Also, sometimes, a centered element.
+  (and there's a back button on the left.)
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
@@ -25,28 +20,28 @@
     dialogue,
     portrait,
   }: {
-    /** A title or logo, centred in the space above the dialogue. Unlike menus, it shows while the dialogue prints. */
+    /** A title or logo displayed in the middle of the screen. Unlike menus, shows while the dialogue prints. */
     title?: Snippet
-    /** Full-width menu boxes, centred vertically in the space above the dialogue. */
+    /** A menu displayed in the middle of the screen. Snippet must be full-width. */
     menu?: Snippet
-    /** A choice menu sitting on top of the dialogue box, aligned right. */
+    /** A choice menu sitting on the top-right of the dialogue box. */
     choices?: Snippet
-    /** Small icon buttons beside the dialogue box, on the left. */
+    /** Section to the left of the dialogue box, for the back button. */
     actions?: Snippet
-    /** The text of the main dialogue box, printed a character at a time. */
+    /** Text to be printed in the dialogue box. */
     dialogue: Dialogue
-    /** A portrait sitting on top of the dialogue box, on the left. */
+    /** A portrait sitting on top of the dialogue box. Optional. */
     portrait?: { src: string; alt: string }
   } = $props()
 
   let typewriter: Typewriter
-  /** Clicks on these don't skip the dialogue. */
+  /** Interactable elements. Clicking anywhere else will skip dialogue. */
   const CONTROLS = 'button, a, input, select, textarea, label, summary'
-  /** Choices are hidden whenever the dialogue is printing. */
+  /** If text is currently being printed in the dialogue box. Menus are hidden while this happens. */
   let printing = $state(true)
   /**
-   * Menus are hidden only until the screen's first dialogue has printed: they stay put when the dialogue
-   * changes in response to them (e.g. selecting a Pokémon), rather than blinking out.
+   * If the menus are already revealed, but the dialogue changes without changing screen,
+   * the menus shall stay revealed. Used in the pokemon selection screen when picking gender.
    */
   let introduced = $state(false)
   $effect.pre(() => {
@@ -54,18 +49,16 @@
   })
 </script>
 
-<!--
-  Clicking anywhere prints the rest of the dialogue immediately, like pressing a button in the game, except
-  on controls (which do their own thing) or when finishing a drag-selection.
-  Rapid clicks would otherwise select a word, a paragraph or the portrait, so double/triple-click selection
-  is blocked. Drag-selecting still works.
--->
+<!-- Clicking anywhere skips the dialogue's typewriter animation. -->
 <svelte:window
   onmousedown={(e) => {
+    // Disables double and triple clicks for text selection,
+    // otherwise text is frequently selected by mistake when skipping text.
     if (e.detail > 1) e.preventDefault()
   }}
   onclick={(e) => {
     if (e.target instanceof Element && e.target.closest(CONTROLS)) return
+    // Don't count releasing the mouse button when selecting text as a click.
     if (getSelection()?.isCollapsed !== false) typewriter.skip()
   }}
 />
@@ -115,10 +108,10 @@
 </div>
 
 <style>
+  /* Centered display area, contains the whole UI. */
   .screen {
     display: flex;
     flex-direction: column;
-    /* Space between the dialogue box and what sits on top of it. */
     gap: calc(4 * var(--px));
     height: 100dvh;
     max-width: calc(256 * var(--px));
@@ -126,7 +119,7 @@
     padding: calc(4 * var(--px));
   }
 
-  /* Everything above the dialogue box. Its parts shrink and scroll if they don't fit. */
+  /* Everything above the dialogue box. */
   .upper {
     position: relative;
     flex: 1;
@@ -163,6 +156,11 @@
    * With a title or menu above, the portrait and choices sit over the bottom of the space instead of
    * taking it from them, so the title/menu stays centred and doesn't move when choices come and go.
    */
+
+   /* 
+    * The elements anchored to the dialogue box (portrait and choices box) are overlaid 
+    * instead of being in the flexbox, so that they don't influence the vertical centering of the menu/title.
+    */
   .overlay {
     position: absolute;
     left: 0;
@@ -176,14 +174,13 @@
     pointer-events: auto;
   }
 
-  /* Hidden rather than removed, so nothing shifts when they appear. */
   .hidden {
     visibility: hidden;
   }
 
   /*
-   * The portrait's small frame is thinner than the menu frame (4 vs 7×5), so it lines up by the inside
-   * edges: its left with the dialogue box's inner left, and its bottom with the choice box's inner bottom.
+   * Portrait needs some weird margins because it has a thinner frame, and it has to align with the dialogue box
+   * on the inner edge instead of the outer.
    */
   .portrait {
     flex-shrink: 0;
@@ -200,15 +197,15 @@
     gap: calc(2 * var(--px));
   }
 
-  /* The buttons hang off the left edge, so the dialogue box's size and centring don't change. */
+  /* The dialogue box plus the actions snippet. */
   .lower {
     position: relative;
   }
 
-  /* Top-aligned, so the first button (back) is in the same place on every screen. */
+  /* Actions snippet is absolute positioned as to not shift the dialogue box off-centre. */
   .actions {
     position: absolute;
-    /* The buttons' small frame is thinner than the dialogue box's (4 vs 5), so line up the inside top edges. */
+    /* buttons use the same small frame as portraits, so also requires some weird inner-edge alignment. */
     top: calc((5 - 4) * var(--px));
     right: 100%;
     margin-right: calc(2 * var(--px));
@@ -217,7 +214,7 @@
     gap: calc(2 * var(--px));
   }
 
-  /* Room for three lines of text, like the game's dialogue box. */
+  /* Dialogue box is at least 3 lines tall, like da game. (But it *can* grow bigger.) */
   .dialogue :global(.menu-box) {
     min-height: calc(3 * var(--line-height) + 2 * var(--menu-box-padding-y) + 2 * 5 * var(--px));
   }

@@ -1,4 +1,4 @@
-<!-- The game's dialogue/menu frame, drawn with a 9-slice border image. -->
+<!-- The generic dialogue/menu box frame. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
@@ -8,11 +8,11 @@
     header,
     children,
   }: {
-    /** Shrink to fit the space available and scroll the contents inside the frame. */
+    /** If true, the box will shrink to fit the available space and scroll its contents. */
     scroll?: boolean
-    /** A solid light-grey fill with dark text instead of the game's see-through one, for long reading. */
+    /** If true, uses a more readable opaque fill instead of the PMD sky-esque semi-transparent fill. */
     opaque?: boolean
-    /** Content above the main content that doesn't scroll with it, e.g. a search bar. */
+    /** Some content which is anchored at the top of the box and doesn't scroll with the rest (e.g. a search bar). */
     header?: Snippet
     children: Snippet
   } = $props()

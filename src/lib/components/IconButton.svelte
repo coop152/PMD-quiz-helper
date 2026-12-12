@@ -1,4 +1,4 @@
-<!-- A small framed, icon-only button. The label is shown as a tooltip and read by screen readers. -->
+<!-- A small icon-only button. -->
 <script lang="ts">
   import PixelIcon, { type IconName } from './PixelIcon.svelte'
 

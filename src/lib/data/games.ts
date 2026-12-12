@@ -3,7 +3,12 @@ import { explorersTimeDarknessQuestions } from './questions/explorers-time-darkn
 import { rescueTeamQuestions } from './questions/rescue-team'
 import { NATURES, type Game, type GameId, type Starter } from './types'
 
-/** Portraits keyed by lowercase species, from files named <dex number>-<species>.png. */
+/** Gives all Portraits keyed by lowercase species name, from files named <dex number>-<species>.png. */
+/** 
+ * Gives a list of portraits, keyed by species name (lowercase). 
+ * Takes a list of image paths from import.meta.glob,
+ * with files named in this format: `<dex number>-<species>.png`.
+*/
 function portraitsBySpecies(files: Record<string, string>): Record<string, string> {
   const portraits: Record<string, string> = {}
   for (const [path, url] of Object.entries(files)) {
@@ -17,15 +22,34 @@ const rescueTeamPortraits = portraitsBySpecies(
   import.meta.glob<string>('../../assets/portraits/rescue-team/*.png', { eager: true, import: 'default' }),
 )
 
-// Time, Darkness and Sky share their portraits.
 const explorersPortraits = portraitsBySpecies(
   import.meta.glob<string>('../../assets/portraits/explorers/*.png', { eager: true, import: 'default' }),
 )
 
-/** The natures Rescue Team scores; Explorers adds Bold, Quiet and Rash. */
+/** Rescue Team lacks the Bold, Quiet and Rash natures from the Explorers games. */
 const rescueTeamNatures = NATURES.filter((n) => !['Bold', 'Quiet', 'Rash'].includes(n))
 
-/** Explorers of Time and Darkness's starters, from Bulbapedia's "Personality quiz" article. */
+/** Red/Blue Rescue Team's starters. */
+const rescueTeamStarters: [string, Starter['natures']][] = [
+  ['Bulbasaur', { male: 'Docile', female: 'Calm' }],
+  ['Charmander', { male: 'Hardy', female: 'Brave' }],
+  ['Squirtle', { male: 'Jolly', female: 'Relaxed' }],
+  ['Pikachu', { male: 'Impish', female: 'Hardy' }],
+  ['Meowth', { male: 'Quirky' }],
+  ['Psyduck', { male: 'Relaxed', female: 'Lonely' }],
+  ['Machop', { male: 'Brave' }],
+  ['Cubone', { male: 'Lonely', female: 'Impish' }],
+  ['Eevee', { female: 'Naive' }],
+  ['Chikorita', { female: 'Docile' }],
+  ['Cyndaquil', { male: 'Timid' }],
+  ['Totodile', { male: 'Naive', female: 'Jolly' }],
+  ['Treecko', { male: 'Sassy', female: 'Quirky' }],
+  ['Torchic', { male: 'Hasty', female: 'Sassy' }],
+  ['Mudkip', { male: 'Calm', female: 'Timid' }],
+  ['Skitty', { female: 'Hasty' }],
+]
+
+/** Explorers of Time and Darkness' starters. */
 const explorersStarters: [string, Starter['natures']][] = [
   ['Bulbasaur', { male: 'Lonely', female: 'Docile' }],
   ['Charmander', { male: 'Docile', female: 'Brave' }],
@@ -45,7 +69,33 @@ const explorersStarters: [string, Starter['natures']][] = [
   ['Munchlax', { male: 'Relaxed', female: 'Jolly' }],
 ]
 
-/** Starters with their portraits from `portraits`, which are keyed by lowercase species. */
+/** 
+ * Explorers of Sky's starters.
+ * Sky removes Munchlax, makes Meowth and Skitty gender-limited,
+ * and adds Vulpix, Eevee, Phanpy, Shinx and Riolu. */
+const explorersSkyStarters: [string, Starter['natures']][] = [
+  ['Bulbasaur', { male: 'Lonely', female: 'Docile' }],
+  ['Charmander', { male: 'Docile', female: 'Brave' }],
+  ['Squirtle', { male: 'Quirky', female: 'Bold' }],
+  ['Pikachu', { male: 'Brave', female: 'Hasty' }],
+  ['Vulpix', { female: 'Relaxed' }],
+  ['Eevee', { female: 'Jolly' }],
+  ['Chikorita', { male: 'Calm', female: 'Quiet' }],
+  ['Cyndaquil', { male: 'Timid', female: 'Calm' }],
+  ['Totodile', { male: 'Jolly', female: 'Sassy' }],
+  ['Phanpy', { male: 'Relaxed' }],
+  ['Treecko', { male: 'Quiet', female: 'Hardy' }],
+  ['Torchic', { male: 'Hardy', female: 'Rash' }],
+  ['Mudkip', { male: 'Rash', female: 'Lonely' }],
+  ['Skitty', { female: 'Naive' }],
+  ['Turtwig', { male: 'Bold', female: 'Timid' }],
+  ['Chimchar', { male: 'Naive', female: 'Impish' }],
+  ['Piplup', { male: 'Impish', female: 'Quirky' }],
+  ['Shinx', { male: 'Hasty' }],
+  ['Riolu', { male: 'Sassy' }],
+]
+
+/** Makes a list of starters, given their `portrait`s, names and natures. */
 function starters(portraits: Record<string, string>, table: [string, Starter['natures']][]): Starter[] {
   return table.map(([species, natures]) => ({
     id: species.toLowerCase(),
@@ -61,34 +111,15 @@ export const games: Game[] = [
     name: 'Red/Blue Rescue Team',
     natures: rescueTeamNatures,
     questions: rescueTeamQuestions,
-    // From Bulbapedia's Rescue Team walkthrough, Chapter 0, "Gender differences".
-    starters: starters(rescueTeamPortraits, [
-      ['Bulbasaur', { male: 'Docile', female: 'Calm' }],
-      ['Charmander', { male: 'Hardy', female: 'Brave' }],
-      ['Squirtle', { male: 'Jolly', female: 'Relaxed' }],
-      ['Pikachu', { male: 'Impish', female: 'Hardy' }],
-      ['Meowth', { male: 'Quirky' }],
-      ['Psyduck', { male: 'Relaxed', female: 'Lonely' }],
-      ['Machop', { male: 'Brave' }],
-      ['Cubone', { male: 'Lonely', female: 'Impish' }],
-      ['Eevee', { female: 'Naive' }],
-      ['Chikorita', { female: 'Docile' }],
-      ['Cyndaquil', { male: 'Timid' }],
-      ['Totodile', { male: 'Naive', female: 'Jolly' }],
-      ['Treecko', { male: 'Sassy', female: 'Quirky' }],
-      ['Torchic', { male: 'Hasty', female: 'Sassy' }],
-      ['Mudkip', { male: 'Calm', female: 'Timid' }],
-      ['Skitty', { female: 'Hasty' }],
-    ]),
+    starters: starters(rescueTeamPortraits, rescueTeamStarters),
   },
-  // Time and Darkness share their questions and starters, but the gender question adds different points.
+  // Time and Darkness share their questions and starters, but they give different points for the gender you pick.
   {
     id: 'explorers-time',
     name: 'Explorers of Time',
     natures: NATURES,
     questions: explorersTimeDarknessQuestions,
     starters: starters(explorersPortraits, explorersStarters),
-    // The natures of the Water-type starters.
     genderPoints: {
       male: { Jolly: 1, Impish: 1, Quirky: 1, Rash: 1 },
       female: { Sassy: 1, Lonely: 1, Quirky: 1, Bold: 1 },
@@ -100,7 +131,6 @@ export const games: Game[] = [
     natures: NATURES,
     questions: explorersTimeDarknessQuestions,
     starters: starters(explorersPortraits, explorersStarters),
-    // The natures of the Fire-type starters.
     genderPoints: {
       male: { Hardy: 1, Docile: 1, Naive: 1, Timid: 1 },
       female: { Brave: 1, Impish: 1, Calm: 1, Rash: 1 },
@@ -111,29 +141,9 @@ export const games: Game[] = [
     name: 'Explorers of Sky',
     natures: NATURES,
     questions: explorersSkyQuestions,
-    // Sky drops Munchlax, makes Meowth and Skitty one gender only, and adds Vulpix, Eevee, Phanpy, Shinx and Riolu.
-    starters: starters(explorersPortraits, [
-      ['Bulbasaur', { male: 'Lonely', female: 'Docile' }],
-      ['Charmander', { male: 'Docile', female: 'Brave' }],
-      ['Squirtle', { male: 'Quirky', female: 'Bold' }],
-      ['Pikachu', { male: 'Brave', female: 'Hasty' }],
-      ['Vulpix', { female: 'Relaxed' }],
-      ['Eevee', { female: 'Jolly' }],
-      ['Chikorita', { male: 'Calm', female: 'Quiet' }],
-      ['Cyndaquil', { male: 'Timid', female: 'Calm' }],
-      ['Totodile', { male: 'Jolly', female: 'Sassy' }],
-      ['Phanpy', { male: 'Relaxed' }],
-      ['Treecko', { male: 'Quiet', female: 'Hardy' }],
-      ['Torchic', { male: 'Hardy', female: 'Rash' }],
-      ['Mudkip', { male: 'Rash', female: 'Lonely' }],
-      ['Skitty', { female: 'Naive' }],
-      ['Turtwig', { male: 'Bold', female: 'Timid' }],
-      ['Chimchar', { male: 'Naive', female: 'Impish' }],
-      ['Piplup', { male: 'Impish', female: 'Quirky' }],
-      ['Shinx', { male: 'Hasty' }],
-      ['Riolu', { male: 'Sassy' }],
-    ]),
-    // The natures of the starters Sky adds: Phanpy, Shinx and Riolu if male; Vulpix and Eevee if female.
+    starters: starters(explorersPortraits, explorersSkyStarters),
+    // Sky gives extra points depending on gender if you answer "Yes" to having played Time or Darkness.
+    // Generally, these points guide you towards getting one of the new starters.
     returningPlayer: {
       male: { Relaxed: 4, Hasty: 4, Sassy: 4 },
       female: { Relaxed: 4, Jolly: 4 },

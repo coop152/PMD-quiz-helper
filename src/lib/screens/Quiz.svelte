@@ -1,6 +1,7 @@
 <!--
-  Step 3: the quiz loop. The user finds the question the game is showing and
-  is told which answer to pick, until all of the game's questions are answered.
+  Step 3 of the tool. The user chooses the question that the game is asking,
+  is given the best possible answer, and then moves on to the next question
+  until they have answered all 8.
 -->
 <script lang="ts">
   import GameScreen from '../components/GameScreen.svelte'
@@ -14,7 +15,7 @@
 
   let search = $state('')
 
-  /** The questions the game could still ask that match the search. */
+  /** The questions that the game could still ask and that match the search. */
   const remaining = $derived.by(() => {
     if (!flow.game) return []
     const query = search.trim().toLowerCase()
@@ -29,14 +30,14 @@
       : null,
   )
 
-  /** Whether the target can still be reached with the questions left, checked between questions. */
+  /** Whether the target nature can still be reached with the questions left. Checked between questions. */
   const reach = $derived(
     flow.game && flow.targetNature && !flow.current
       ? reachability(flow.game, flow.totals, flow.targetNature, flow.usedCategories, flow.questionsLeft)
       : 'possible',
   )
 
-  /** Sky's opening question: the answer to give, if it's being asked. */
+  /** The best answer to Sky's special opening question. Does nothing for other games. */
   const returningPlayer = $derived(
     flow.needsReturningPlayer && flow.game && flow.targetNature && flow.gender
       ? recommendReturningPlayer(flow.game, flow.targetNature, flow.gender)
@@ -91,12 +92,12 @@
           </ul>
         </MenuBox>
       {:else if flow.current}
-        <!-- Answering: the game's answers, with the recommended one marked. -->
+        <!-- Every answer to the game's question, with the best one highlighted. -->
         <MenuBox>
           <ul class="list">
             {#each flow.current.answers as answer, i (i)}
               <li>
-                <!-- The other answers are greyed out, but still clickable in case the user picked one by mistake. -->
+                <!-- The other answers are greyed out, but still clickable in case the user picked the wrong one by mistake. -->
                 <MenuOption
                   highlighted={i === recommended}
                   dimmed={recommended !== null && i !== recommended}
@@ -109,12 +110,12 @@
           </ul>
         </MenuBox>
       {:else if reach === 'impossible'}
-        <!-- The target is out of reach: no point carrying on. The back button can still undo. -->
+        <!-- The target nature isn't possible with the remaining questions: no point carrying on. -->
         <MenuBox>
           <MenuOption onclick={() => flow.restart()}>Start over</MenuOption>
         </MenuBox>
       {:else}
-        <!-- Searching: find the question the game is currently showing. -->
+        <!-- Search bar. -->
         <MenuBox scroll>
           {#snippet header()}
             <input class="search" type="search" placeholder="Type to search..." bind:value={search} />
@@ -156,7 +157,7 @@
 
   .search {
     display: block;
-    /* Indented past the cursor, so the box lines up with the options' text. */
+    /* Indented, so the box lines up with the text in the options. */
     margin: 0 0 calc(4 * var(--px)) calc(10 * var(--px));
     width: calc(100% - 10 * var(--px));
     padding: 0 calc(3 * var(--px));

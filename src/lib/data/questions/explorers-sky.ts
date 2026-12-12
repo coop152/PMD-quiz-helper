@@ -1,11 +1,12 @@
 import type { Question } from '../types'
 
 /**
- * Explorers of Sky's personality quiz, from Bulbapedia's "Personality quiz" article. Its categories
- * and points mostly match Time and Darkness, but most of the questions are reworded.
+ * Explorers of Sky's personality quiz. Mostly the same as Time and Darkness,
+ * but with lots of the questions reworded.
  *
- * The game first asks whether you played Time or Darkness (see Game.returningPlayer), then 8
- * questions from 8 different categories, then the gender question.
+ * Has an extra question at the start, asking if you played Time or Darkness (see `Game.returningPlayer`).
+ * 
+ * Data taken from Bulbapedia's "Personality quiz" page (https://bulbapedia.bulbagarden.net/wiki/Personality_quiz).
  */
 export const explorersSkyQuestions: Question[] = [
   // Hardy

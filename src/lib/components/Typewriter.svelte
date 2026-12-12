@@ -1,12 +1,12 @@
 <!--
-  Prints dialogue one character per frame (at 60fps), like the game does.
-  The full text is laid out from the start and unprinted characters are only
-  invisible, so words never jump to the next line partway through.
+  Prints dialogue one character at a time.
+  The full text is laid out from the start and unprinted characters are just
+  hidden, so wrapped words don't snap to the next line partway through being printed.
 -->
 <script lang="ts">
   import type { Dialogue } from '../dialogue'
 
-  /** One character per frame at 60fps. */
+  /** Around the same speed as in PMD (One character per frame at 60fps.) */
   const MS_PER_CHARACTER = 1000 / 60
 
   let {
@@ -14,7 +14,7 @@
     printing = $bindable(true),
   }: {
     text: Dialogue
-    /** True until every character has been printed. */
+    /** Is true until every character has been printed. */
     printing?: boolean
   } = $props()
 
@@ -34,10 +34,11 @@
   let shown = $state(0)
   let frame: number | undefined
 
-  // Restart printing whenever the text changes. `.pre` resets before the DOM
-  // updates, so new text never flashes up fully printed.
+  // Restart printing if the text changes. Uses `.pre` to hide the text before the DOM updates,
+  // so you don't see it flash in for a moment.
   $effect.pre(() => {
-    // Reading plainText makes the effect re-run when the text changes, even if its length doesn't.
+    // Reading plainText makes the effect re-run when the text changes.
+    // (otherwise, it would only detect a change when the length changes.)
     void plainText
     const count = total
 
@@ -60,14 +61,14 @@
     printing = shown < total
   })
 
-  /** Print the rest of the text immediately. */
+  /** Skip the animation and show the rest of the text immediately. */
   export function skip() {
     cancelAnimationFrame(frame!)
     shown = total
   }
 </script>
 
-<!-- Screen readers get the whole text at once; the animated copy is hidden from them. -->
+<!-- Screen readers skip the effect entirely and get the whole string. -->
 <div class="visually-hidden" aria-live="polite">{plainText}</div>
 <div aria-hidden="true">
   {#each paragraphs as paragraph, p (p)}

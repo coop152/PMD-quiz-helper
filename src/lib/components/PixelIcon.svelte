@@ -1,17 +1,16 @@
 <!--
-  A small one-colour pixel-art icon from src/assets/icons, scaled with the rest of the UI.
-  The image is used as a mask: only its shape counts, and it's filled with the current text
-  colour (`color`), so it can be recoloured like text.
+  A small one-colour pixel-art icon. Assets are put in `src/assets/icons`.
+  The image is used as a mask instead of being shown normally,
+  so the element can be recoloured like text.
 -->
 <script lang="ts" module>
   import back from '../../assets/icons/back.png'
   import male from '../../assets/icons/male.png'
   import female from '../../assets/icons/female.png'
 
-  // Sizes in game pixels, matching the images.
+  // Every type of icon, plus its size.
   const icons = {
     back: { src: back, width: 9, height: 9 },
-    // The font has no ♂/♀, so they're images, 8 px tall like its capitals.
     male: { src: male, width: 7, height: 8 },
     female: { src: female, width: 5, height: 8 },
   } satisfies Record<string, { src: string; width: number; height: number }>
@@ -25,7 +24,7 @@
     shadow = false,
   }: {
     name: IconName
-    /** Add the same black shadow as the text: 1px right, and 1px right and down. */
+    /** If true, adds a drop-shadow (the same one as is applied to text.) */
     shadow?: boolean
   } = $props()
 

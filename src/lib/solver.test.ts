@@ -16,18 +16,19 @@ import {
 
 const rescueTeam = getGame('rescue-team')
 
-/** Totals with the given points and 0 for every other nature. */
+/** Makes a `Totals` with the given points, and 0 for every other nature. */
 function totals(points: Partial<Totals> = {}): Totals {
   return { ...natureTotals([]), ...points }
 }
 
-/** The game's question whose text includes `text`. */
+/** Finds the game's question whose text includes `text`, so tests don't have to write out the whole question. */
 function question(game: Game, text: string): Question {
   const found = game.questions.find((q) => q.text.includes(text))
   if (!found) throw new Error(`No question matching "${text}"`)
   return found
 }
 
+/** Returns the text of the answer the solver recommends, for the question that includes `text`. */
 function pick(game: Game, target: Nature, t: Totals, text: string): string {
   const q = question(game, text)
   return q.answers[recommendAnswer(game, target, t, q).index].text
@@ -54,7 +55,8 @@ describe('recommendAnswer: the worked examples (Rescue Team, Pikachu ♂ = Impis
     const time = getGame('explorers-time')
     const t = natureTotals([], ...genderQuestionPoints(time, 'male', null))
     expect(t).toMatchObject({ Impish: 1, Rash: 1, Jolly: 1, Quirky: 1 })
-    // "Yes." gives Rash +4, Lonely +4: Rash 5 would beat Impish 1 by 4. "No." gives Hardy +2: only 1 behind.
+    // "Yes." gives +4 to Rash, which puts it way ahead of Impish.
+    // "No." only gives +2 to Hardy, so Impish is just 1 point behind.
     expect(pick(time, 'Impish', t, 'accidentally revealed a personal secret')).toBe('No.')
   })
 })
@@ -64,7 +66,7 @@ describe('recommendAnswer: edge cases', () => {
     const alien = question(rescueTeam, 'alien invasion')
     const choice = recommendAnswer(rescueTeam, 'Brave', totals(), alien)
     expect(alien.answers[choice.index].text).toBe('Fight.')
-    // Worth as much as Fight + Refuse (Brave +4).
+    // Scored the same as picking "Fight." and then "Refuse." (+4 Brave in total).
     expect(choice.key).toEqual(marginKey(rescueTeam, totals({ Brave: 4 }), 'Brave'))
 
     const followUp = alien.answers[choice.index].followUp!
@@ -72,8 +74,10 @@ describe('recommendAnswer: edge cases', () => {
   })
 
   it("fights the aliens for the sake of a harmless follow-up answer when that's the least bad option", () => {
-    // Nothing here helps Hardy. Fight then Rule spreads +1 over Sassy and Relaxed, which beats Run (Timid +2)
-    // and Ignore (Relaxed +2); Fight then Refuse (Brave +4) would be the worst.
+    // None of these answers help Hardy, so the solver should pick the least harmful one.
+    // "Fight." then "Rule with the aliens." spreads the points out over two natures,
+    // which is better than giving +2 to just one ("Run." or "Ignore.").
+    // "Fight." then "Refuse." (+4 Brave) would be the worst.
     const alien = question(rescueTeam, 'alien invasion')
     expect(pick(rescueTeam, 'Hardy', totals(), 'alien invasion')).toBe('Fight.')
     const followUp = alien.answers[0].followUp!
@@ -83,12 +87,14 @@ describe('recommendAnswer: edge cases', () => {
   })
 
   it('breaks exact ties by picking the answer listed first', () => {
-    // Kick (Timid +2) and Cry (Lonely +2) leave Hardy equally placed; Clean (Impish +2, Quirky +1) is worse.
+    // "Kick the door." and "Cry." both give +2 to some other nature, so they're equally good for Hardy.
+    // "Clean it." gives out more points, so it's worse.
     expect(pick(rescueTeam, 'Hardy', totals(), 'pitch-black room')).toBe('Kick the door.')
   })
 
   it('picks the least harmful answer when none helps the target', () => {
-    // Nothing gives Lonely points: "Love them!" stacks 2 on Jolly, "Don't care." spreads 1 + 1.
+    // Nothing gives Lonely points. "Love them!" puts 2 points on Jolly,
+    // but "Don't care." splits them over two natures, which is less harmful.
     expect(pick(rescueTeam, 'Lonely', totals(), 'summer festival')).toBe("Don't care.")
   })
 })
@@ -99,8 +105,8 @@ describe('reachability', () => {
   it('adds up the best category gains for the questions left', () => {
     expect(gain).toBeGreaterThan(0)
     expect(bestPossibleGain(rescueTeam, new Set(), 0, 'Impish')).toBe(0)
-    expect(bestPossibleGain(rescueTeam, new Set(), 1, 'Impish')).toBe(2) // Rescue Team never gives more than +2 Impish
-    // Used categories don't count: the Impish category's +2 answers are gone, but others still give +2.
+    expect(bestPossibleGain(rescueTeam, new Set(), 1, 'Impish')).toBe(2) // Rescue Team never gives more than +2 Impish per question.
+    // Used categories are skipped. The Impish category is gone, but other categories can still give +2.
     expect(bestPossibleGain(rescueTeam, new Set(['Impish']), 1, 'Impish')).toBe(2)
   })
 
@@ -117,7 +123,7 @@ describe('reachability', () => {
   })
 })
 
-/** A small seeded random number generator (mulberry32), so the simulation is repeatable. */
+/** A small random number generator (mulberry32) that takes a seed, so the simulation gives the same results every run. */
 function rng(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0
@@ -127,7 +133,7 @@ function rng(seed: number) {
   }
 }
 
-/** Shuffles `items` in place (Fisher–Yates). */
+/** Shuffles `items` in place (using the Fisher-Yates shuffle). */
 function shuffle<T>(items: T[], random: () => number): T[] {
   for (let i = items.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))
@@ -139,8 +145,9 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 }
 
 /**
- * Plays one random quiz: 8 random categories, a random question from each. `choose` picks each answer.
- * Returns whether the target wins outright.
+ * Plays through a random quiz, with 8 random categories and a random question from each.
+ * `choose` decides which answer to pick for each question.
+ * Returns true if the target nature wins outright.
  */
 function playQuiz(
   game: Game,
@@ -164,6 +171,7 @@ function playQuiz(
   return outcomeFor(game, t, target).kind === 'certain'
 }
 
+// Plays 100 random quizzes for every starter in every game, and compares the solver against random answers.
 describe('simulation', () => {
   it('wins far more often than random answers, and never needlessly lets a rival lead', () => {
     const random = rng(1)
@@ -180,7 +188,8 @@ describe('simulation', () => {
             runs++
             const won = playQuiz(game, target, gender, random, (t, q) => {
               const choice = recommendAnswer(game, target, t, q)
-              // If any answer keeps the target level or ahead of every rival, the pick must too.
+              // If any answer keeps the target level with or ahead of every other nature,
+              // the recommended answer has to as well.
               const closest = q.answers.map((a) => answerKey(game, t, target, a)[0])
               if (Math.max(...closest) >= 0) expect(choice.key[0]).toBeGreaterThanOrEqual(0)
               return choice.index
