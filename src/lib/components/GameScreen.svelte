@@ -55,6 +55,13 @@
     // Disables double and triple clicks for text selection,
     // otherwise text is frequently selected by mistake when skipping text.
     if (e.detail > 1) e.preventDefault()
+    // Clicking while the dialogue is printing always skips it, so don't let it start selecting text either.
+    // Otherwise, slightly moving the mouse while clicking can start a selection by accident.
+    if (printing && !(e.target instanceof Element && e.target.closest(CONTROLS))) {
+      e.preventDefault()
+      // Preventing the click also stops it from clearing any old selection, which would block the skip.
+      getSelection()?.removeAllRanges()
+    }
   }}
   onclick={(e) => {
     if (e.target instanceof Element && e.target.closest(CONTROLS)) return

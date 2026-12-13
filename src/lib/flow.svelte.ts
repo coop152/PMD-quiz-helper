@@ -1,6 +1,6 @@
 import { getGame } from './data/games'
 import type { AnsweredQuestion, Game, GameId, Gender, Nature, Question, Starter } from './data/types'
-import { genderQuestionPoints, natureTotals, type Totals } from './solver'
+import { genderQuestionPoints, natureTotals, outcomeFor, type Totals } from './solver'
 
 /**
  * The steps that the app goes through.
@@ -10,9 +10,10 @@ import { genderQuestionPoints, natureTotals, type Totals } from './solver'
  * game:      The game selection screen, `GameSelect.svelte`
  * pokemon:   The Pokemon selection screen, `PokemonSelect.svelte`
  * quiz:      The quiz screen, where the player gives questions and gets the optimal answers, `Quiz.svelte`
- * result:    The final result screen (plus gender reminder message), `Result.svelte`
+ * gender:    The quiz's final question, where the game asks for your gender, `GenderQuestion.svelte`
+ * result:    The final result screen, `Result.svelte`
  */
-export type Step = 'start' | 'licenses' | 'game' | 'pokemon' | 'quiz' | 'result'
+export type Step = 'start' | 'licenses' | 'game' | 'pokemon' | 'quiz' | 'gender' | 'result'
 
 /** How many questions the game asks (not counting follow-ups). */
 export const QUIZ_LENGTH = 8
@@ -28,6 +29,11 @@ class Flow {
   history = $state<AnsweredQuestion[]>([])
   /** The question the user has chosen, if they've chosen one yet. */
   current = $state<Question | null>(null)
+  /**
+   * The gender the user answered with at the end of the quiz, or null if they haven't answered yet.
+   * Usually the same as `gender`, unless they picked the wrong one by mistake.
+   */
+  answeredGender = $state<Gender | null>(null)
 
   game: Game | null = $derived(this.gameId ? getGame(this.gameId) : null)
 
@@ -56,6 +62,7 @@ class Flow {
     this.returningPlayer = null
     this.history = []
     this.current = null
+    this.answeredGender = null
   }
 
   /** True if the user needs to answer the Sky opening question before continuing. */
@@ -90,6 +97,15 @@ class Flow {
     return natureTotals(this.history, ...genderQuestionPoints(this.game, this.gender, this.returningPlayer))
   })
 
+  /**
+   * True if the quiz is over and the target nature didn't win (or tie).
+   * Used to skip the gender question, since the answer to it doesn't matter if you get the wrong nature.
+   */
+  missedTarget: boolean = $derived.by(() => {
+    if (!this.game || !this.targetNature || this.questionsLeft > 0 || this.current) return false
+    return outcomeFor(this.game, this.totals, this.targetNature).kind === 'missed'
+  })
+
   /** The follow-up question to the last question, if there is one. */
   private get pendingFollowUp(): Question | undefined {
     const last = this.history.at(-1)
@@ -106,7 +122,19 @@ class Flow {
     this.history.push({ question: this.current, answerIndex })
     // A follow-up is asked immediately, as part of the same question.
     this.current = this.pendingFollowUp ?? null
-    if (!this.current && this.usedCategories.size >= QUIZ_LENGTH) this.step = 'result'
+    if (this.current || this.questionsLeft > 0) return
+    if (this.missedTarget) {
+      // Skip straight to the result, which tells the user to try again.
+      this.answeredGender = this.gender
+      this.step = 'result'
+    } else {
+      this.step = 'gender'
+    }
+  }
+
+  answerGender(gender: Gender) {
+    this.answeredGender = gender
+    this.step = 'result'
   }
 
   /** Undo the last answer. If it was for a follow-up question, it's asked again. */
@@ -130,6 +158,7 @@ class Flow {
         if (this.current) return 'Wrong question'
         if (this.history.length > 0 || this.returningPlayer !== null) return 'Undo last answer'
         return 'Pick a different Pokémon'
+      case 'gender':
       case 'result':
         return 'Undo last answer'
     }
@@ -159,9 +188,19 @@ class Flow {
           this.step = 'pokemon'
         }
         break
-      case 'result':
+      case 'gender':
         this.undoAnswer()
         this.step = 'quiz'
+        break
+      case 'result':
+        this.answeredGender = null
+        if (this.missedTarget) {
+          // The gender question was skipped, so go back to the last quiz question.
+          this.undoAnswer()
+          this.step = 'quiz'
+        } else {
+          this.step = 'gender'
+        }
         break
     }
   }

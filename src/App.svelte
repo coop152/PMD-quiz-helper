@@ -3,6 +3,7 @@
   import DreamBackground from './lib/components/DreamBackground.svelte'
   import { flow } from './lib/flow.svelte'
   import GameSelect from './lib/screens/GameSelect.svelte'
+  import GenderQuestion from './lib/screens/GenderQuestion.svelte'
   import Licenses from './lib/screens/Licenses.svelte'
   import PokemonSelect from './lib/screens/PokemonSelect.svelte'
   import Quiz from './lib/screens/Quiz.svelte'
@@ -23,6 +24,8 @@
     <PokemonSelect />
   {:else if flow.step === 'quiz'}
     <Quiz />
+  {:else if flow.step === 'gender'}
+    <GenderQuestion />
   {:else if flow.step === 'result'}
     <Result />
   {/if}

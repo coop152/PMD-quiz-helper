@@ -8,8 +8,7 @@
   import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
-  import { dim, highlight, pokemon, type Dialogue } from '../dialogue'
-  import type { Points } from '../data/types'
+  import { highlight, pokemon, type Dialogue } from '../dialogue'
   import { flow } from '../flow.svelte'
   import { reachability, recommendAnswer, recommendReturningPlayer } from '../solver'
 
@@ -44,24 +43,13 @@
       : null,
   )
 
-  /** E.g. "Timid +2, Quirky +1". */
-  function formatPoints(points: Points) {
-    const parts = Object.entries(points).map(([nature, n]) => `${nature} +${n}`)
-    return parts.length > 0 ? parts.join(', ') : 'none'
-  }
-
   const dialogue: Dialogue = $derived.by(() => {
-    if (returningPlayer !== null && flow.game?.returningPlayer && flow.gender) {
-      const bonus = flow.game.returningPlayer[flow.gender]
-      return [
-        ['The game first asks if you played Explorers of Time or Darkness. Answer "', highlight(returningPlayer ? 'Yes' : 'No'), '".'],
-        [dim(`Yes adds ${formatPoints(bonus)} at the end.`)],
-      ]
+    if (returningPlayer !== null) {
+      return [['The game first asks if you played Explorers of Time or Darkness. Answer "', highlight(returningPlayer ? 'Yes' : 'No'), '".']]
     }
     if (flow.current && recommended !== null) {
       const answer = flow.current.answers[recommended]
-      const points = answer.followUp ? 'none (leads to another question)' : formatPoints(answer.points)
-      return [['The best answer is "', highlight(answer.text), '"'], [dim(`Points: ${points}`)]]
+      return [['The best answer is "', highlight(answer.text), '"']]
     }
     if (reach === 'impossible' && flow.target) {
       return [['The questions so far make ', pokemon(flow.target.species), ' impossible to get. Restart the game and try again!']]

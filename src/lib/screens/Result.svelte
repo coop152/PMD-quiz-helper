@@ -1,12 +1,12 @@
-<!-- Step 4 of the tool, where the user is reminded of the right gender to choose and told the outcome of the quiz. -->
+<!-- The final step of the tool, where the user is told the outcome of the quiz. -->
 <script lang="ts">
   import GameScreen from '../components/GameScreen.svelte'
   import IconButton from '../components/IconButton.svelte'
   import MenuBox from '../components/MenuBox.svelte'
   import MenuOption from '../components/MenuOption.svelte'
-  import { genderAnswer, highlight, pokemon, type Dialogue, type Paragraph, type Segment } from '../dialogue'
+  import { highlight, pokemon, type Dialogue, type Segment } from '../dialogue'
   import { flow } from '../flow.svelte'
-  import { outcomeFor, starterFor } from '../solver'
+  import { genderQuestionPoints, natureTotals, starterFor, topNatures } from '../solver'
 
   /** "A", "A and B", "A, B and C". */
   function list(items: Segment[]): Segment[] {
@@ -20,32 +20,47 @@
   }
 
   const dialogue: Dialogue = $derived.by(() => {
-    const { game, target, gender, targetNature } = flow
-    if (!game || !target || !gender || !targetNature) return []
-    const answer = highlight(genderAnswer(game.id, gender))
-    const outcome = outcomeFor(game, flow.totals, targetNature)
-    switch (outcome.kind) {
-      case 'certain': {
-        const question = game.id === 'rescue-team' ? "if you're a boy or a girl" : 'for your gender'
-        const intro: Paragraph = ['When the game asks ', question, ', answer ', answer, '.']
-        return [intro, ['Your nature should be ', highlight(targetNature), ", and you'll be a ", pokemon(target.species), '!']]
-      }
-      case 'tie': {
-        const species = outcome.natures.map((n) => starterFor(game, n, gender)?.species ?? `a ${n} Pokémon`)
-        return [
-          ['The best you could get from these questions was a tie between ', ...list(species.map(pokemon)), '.'],
-          ['Answer ', answer, " at the end: If you don't get ", pokemon(target.species), ', restart the game and try again!'],
-        ]
-      }
-      case 'missed':
-        return [
-          "Unfortunately, the game didn't give the right questions to get the starter you wanted. Restart the game and try again!",
-        ]
+    const { game, target, answeredGender } = flow
+    if (!game || !target || !answeredGender) return []
+    // Uses the gender the user actually answered with, in case they picked the other one by mistake.
+    const totals = natureTotals(flow.history, ...genderQuestionPoints(game, answeredGender, flow.returningPlayer))
+    const natures = topNatures(game, totals)
+    const species = natures.map((n) => starterFor(game, n, answeredGender)?.species ?? `a ${n} Pokémon`)
+    const gotTarget = species.includes(target.species)
+
+    const wantedNature = target.natures[answeredGender]
+
+    if (flow.missedTarget) {
+      return [
+        "Unfortunately, the game didn't give the right questions to get the Pokémon you wanted. Restart the game and try again!",
+      ]
     }
+    if (gotTarget && wantedNature) {
+      if (natures.length === 1) {
+        return [['Your nature should be ', highlight(wantedNature), ", and you'll be a ", pokemon(target.species), '!']]
+      }
+      return [
+        ["It's a tie between ", ...list(species.map(pokemon)), ', so the game will pick one at random.'],
+        ["If you didn't get ", highlight(wantedNature), ', then you got unlucky. Restart the game and try again!'],
+      ]
+    }
+
+    // The user picked the other gender by mistake, and it gave them a different Pokemon.
+    if (natures.length === 1) {
+      return [
+        ["You would've been a ", pokemon(target.species), "... If you didn't choose the wrong gender."],
+        ["Unfortunately, there's no back button. Restart the game and try again!"]
+      ]
+    }
+    // The user picked the wrong gender, AND it was a tie.
+    return [
+      ["It's a tie between ", ...list(species.map(pokemon)), ', so the game will pick one at random.'],
+      ["Unfortunately, none of them are the Pokémon you wanted. Restart the game and try again!"],
+    ]
   })
 </script>
 
-{#if flow.target && flow.gender}
+{#if flow.target}
   {@const target = flow.target}
   <GameScreen portrait={{ src: target.portrait, alt: target.species }} {dialogue}>
     {#snippet choices()}

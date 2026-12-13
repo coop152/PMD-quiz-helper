@@ -86,10 +86,6 @@
     color: var(--text-highlight);
   }
 
-  .dim {
-    color: var(--text-dim);
-  }
-
   .pokemon {
     color: var(--text-pokemon);
   }

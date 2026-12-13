@@ -1,9 +1,9 @@
 import type { GameId, Gender } from './data/types'
 
 /** How a chunk of dialogue text is coloured. */
-export type Tone = 'highlight' | 'dim' | 'pokemon'
+export type Tone = 'highlight' | 'pokemon'
 
-/** A chunk of dialogue text, with some formatting options: highlighted (yellow), dimmed (grey) or a Pokemon name (green). */
+/** A chunk of dialogue text, with some formatting options: highlighted (yellow) or a Pokemon name (green). */
 export type Segment = string | { text: string; tone?: Tone }
 
 /** A paragraph of dialogue. Either plain text or a list of segments. */
@@ -14,10 +14,6 @@ export type Dialogue = Paragraph[]
 
 export function highlight(text: string): Segment {
   return { text, tone: 'highlight' }
-}
-
-export function dim(text: string): Segment {
-  return { text, tone: 'dim' }
 }
 
 export function pokemon(text: string): Segment {
