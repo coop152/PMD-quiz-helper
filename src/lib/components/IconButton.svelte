@@ -18,9 +18,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: calc(26 * var(--px));
-    height: calc(24 * var(--px));
-    padding: 0;
+    padding: calc(3 * var(--px));
     cursor: pointer;
     color: var(--text);
   }
